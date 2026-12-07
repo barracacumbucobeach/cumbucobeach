@@ -3,6 +3,9 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https:; font-src 'self'; connect-src 'self' data: blob: https://zmxlpbkxfnfrrtruzbqj.supabase.co; object-src 'none'; frame-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<script src="js/seguro.js"></script>
 <meta name="robots" content="noindex">
 <title>Configurações | Cumbuco Beach</title>
 <link rel="stylesheet" href="css/site.css">
@@ -15,7 +18,7 @@ html.cb-tranca main.adm{display:none}
 #p-msg{min-height:1.4em;margin:0;font-weight:500;color:var(--deep)}
 #p-msg[data-s=error]{color:#B3361C}
 </style>
-<script>document.documentElement.className+=' cb-tranca';</script>
+<script src="js/pg/admin-1.js"></script>
 </head>
 <body>
 
@@ -198,6 +201,16 @@ html.cb-tranca main.adm{display:none}
         </form>
         <p class="rs__msg" id="us-msg" role="status" aria-live="polite"></p>
       </div>
+      <div class="box">
+        <h2>Trocar a minha senha</h2>
+        <p class="small">Vale para o usuário que está logado agora. Use uma senha que você não usa em outro lugar, com pelo menos 8 caracteres.</p>
+        <form class="us__form" id="ms-form" novalidate>
+          <div class="field"><label for="ms-1">Senha nova</label><input id="ms-1" type="password" autocomplete="new-password" maxlength="72"></div>
+          <div class="field"><label for="ms-2">Repita a senha nova</label><input id="ms-2" type="password" autocomplete="new-password" maxlength="72"></div>
+          <button class="btn btn--sm btn--teal" type="submit">Trocar senha</button>
+        </form>
+        <p class="rs__msg" id="ms-msg" role="status" aria-live="polite"></p>
+      </div>
       <div class="box" id="us-ativar" hidden>
         <h2>Falta ativar esta parte no Supabase (uma vez só)</h2>
         <p>Criar usuário exige uma chave secreta, que não pode ficar no site. Por isso o cadastro roda dentro do Supabase, em uma função chamada <b>equipe</b>. Ela ainda não está ligada. Para ligar:</p>
@@ -216,263 +229,8 @@ html.cb-tranca main.adm{display:none}
 </main>
 
 <script src="js/site.js"></script>
-<script>
-(function(){
-var $=CB.$,$$=CB.$$,esc=CB.esc, cfg, timer, st=$('#saved');
-function save(){
-  clearTimeout(timer); st.textContent='Salvando…';
-  timer=setTimeout(function(){CB.save(cfg).then(function(){st.textContent='Alterações salvas e publicadas no site.'}).catch(function(e){st.textContent='Guardei neste aparelho, mas não consegui publicar no site. '+((e&&e.message)||'Confira a internet e mude de novo.')})},600);
-}
-/* fotos enviadas são reduzidas antes de guardar */
-function toData(file){return new Promise(function(res,rej){var u=URL.createObjectURL(file),im=new Image();im.onload=function(){var k=Math.min(1,1400/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);c.getContext('2d').drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(u);res(c.toDataURL('image/jpeg',.82))};im.onerror=function(){rej(new Error('img'))};im.src=u})}
-function files(input){return Promise.all(Array.prototype.slice.call(input.files).map(toData)).then(function(a){input.value='';return a})}
-
-/* editor de lista de fotos: várias fotos, ordem e remoção */
-function photos(host,arr,o){
-  o=o||{};
-  function draw(){
-    host.innerHTML=''; var grid=document.createElement('div'); grid.className='pe';
-    if(!o.max||arr.length<o.max){
-      var up=document.createElement('div'); up.className='pe__up';
-      up.innerHTML='<label class="btn btn--sm btn--teal">Enviar fotos do aparelho<input type="file" accept="image/*" multiple aria-label="Enviar fotos do aparelho"></label><span class="small">'+(arr.length?arr.length+(arr.length>1?' fotos':' foto'):'Nenhuma foto ainda')+(o.max?' (máximo '+o.max+')':'')+'</span>';
-      up.querySelector('input').addEventListener('change',function(e){files(e.target).then(function(a){a.forEach(function(s){if(!o.max||arr.length<o.max)arr.push(s)});draw();save()})});
-      host.appendChild(up);
-    }
-    arr.forEach(function(src,i){
-      var t=document.createElement('div'); t.className='pe__t';
-      t.innerHTML='<img src="'+esc(src)+'" alt="Foto '+(i+1)+'">'+(i?'<button type="button" class="mv" aria-label="Mover a foto '+(i+1)+' para antes">‹</button>':'')+'<button type="button" class="rm" aria-label="Remover a foto '+(i+1)+'">×</button>';
-      t.querySelector('.rm').addEventListener('click',function(){arr.splice(i,1);draw();save()});
-      var mv=t.querySelector('.mv'); if(mv)mv.addEventListener('click',function(){arr.splice(i-1,0,arr.splice(i,1)[0]);draw();save()});
-      grid.appendChild(t);
-    });
-    if(!o.max||arr.length<o.max){
-      var add=document.createElement('label'); add.className='pe__add'; add.innerHTML='<span>Adicionar fotos</span><input type="file" accept="image/*" multiple aria-label="Adicionar fotos">';
-      add.querySelector('input').addEventListener('change',function(e){files(e.target).then(function(a){a.forEach(function(s){if(!o.max||arr.length<o.max)arr.push(s)});draw();save()})});
-      grid.appendChild(add);
-    }
-    host.appendChild(grid);
-    var row=document.createElement('div'); row.className='pe__link'; row.style.marginTop='10px';
-    row.innerHTML='<input type="url" placeholder="Ou cole aqui o link de uma foto" aria-label="Link de uma foto"><button type="button" class="btn btn--sm btn--line">Adicionar link</button>';
-    row.querySelector('button').addEventListener('click',function(){var v=row.querySelector('input').value.trim();if(/^https?:\/\//.test(v)&&(!o.max||arr.length<o.max)){arr.push(v);draw();save()}});
-    host.appendChild(row);
-  }
-  draw();
-}
-
-/* itens do cardápio */
-function itens(key){
-  var host=$('#it-'+key), arr=cfg.cardapio[key]; host.innerHTML='';
-  arr.forEach(function(d,i){
-    var el=document.createElement('div'); el.className='item';
-    el.innerHTML='<label class="pe__add" style="padding:0;overflow:hidden">'+(d.foto?'<img src="'+esc(d.foto)+'" alt="" style="width:100%;height:100%;object-fit:cover">':'<span>Foto</span>')+'<input type="file" accept="image/*" aria-label="Trocar a foto de '+esc(d.nome||'item')+'"></label>'
-      +'<div class="item__f"><div class="field"><label>Nome<input type="text" value="'+esc(d.nome)+'" data-k="nome" maxlength="50" placeholder="Digite o nome"></label></div><div class="field"><label>Preço (opcional)<input type="text" value="'+esc(d.preco||'')+'" data-k="preco" maxlength="20" placeholder="Ex.: R$ 89,00"></label></div><div class="field"><label>Ingredientes (opcional)<textarea data-k="comp" rows="3" placeholder="Um ingrediente por linha">'+esc(CB.comp(d.comp).join('\n'))+'</textarea></label></div></div>'
-      +'<button type="button" class="btn btn--sm btn--line" aria-label="Remover '+esc(d.nome||'item')+'">Remover</button>';
-    el.querySelector('input[type=file]').addEventListener('change',function(e){files(e.target).then(function(a){if(a[0]){d.foto=a[0];itens(key);save()}})});
-    $$('[data-k]',el).forEach(function(inp){inp.addEventListener('input',function(){d[inp.dataset.k]=inp.value;save()})});
-    el.querySelector('button').addEventListener('click',function(){arr.splice(i,1);itens(key);save()});
-    host.appendChild(el);
-  });
-}
-$$('[data-add]').forEach(function(b){b.addEventListener('click',function(){cfg.cardapio[b.dataset.add].push({nome:'',comp:'',foto:''});itens(b.dataset.add);save();var n=$$('#it-'+b.dataset.add+' input[type=text]');n[n.length-1].focus()})});
-
-/* áreas de reserva: fotos do ambiente e de cada espaço */
-function areas(){
-  var host=$('#p-areas'); host.innerHTML='';
-  cfg.tipos.forEach(function(t){
-    var box=document.createElement('div'); box.className='box';
-    box.innerHTML='<h2>'+esc(t.id)+'</h2><div class="field"><label>Título<input type="text" value="'+esc(t.titulo)+'" data-k="titulo" maxlength="60"></label></div><div class="field"><label>Descrição<textarea data-k="desc" rows="2">'+esc(t.desc)+'</textarea></label></div><h3>Fotos do ambiente</h3><p class="small">Aparecem na página inicial e na reserva quando o cliente escolhe "'+esc(t.id)+'".</p><div class="ph"></div><h3>Fotos de cada espaço</h3><p class="small">Opcional. Se um espaço não tiver fotos, o site mostra as fotos do ambiente.</p>';
-    $$('[data-k]',box).forEach(function(inp){inp.addEventListener('input',function(){t[inp.dataset.k]=inp.value;save()})});
-    photos(box.querySelector('.ph'),t.fotos);
-    for(var i=1;i<=t.qtd;i++){(function(n){
-      if(!cfg.espacos[n])cfg.espacos[n]=[];
-      var dt=document.createElement('details'); dt.className='sub'; dt.innerHTML='<summary>'+esc(n)+' ('+cfg.espacos[n].length+' fotos)</summary><div></div>';
-      photos(dt.lastChild,cfg.espacos[n]); box.appendChild(dt);
-    })(t.id+' '+i)}
-    host.appendChild(box);
-  });
-}
-
-/* agenda */
-function eventos(){
-  var host=$('#it-ev'); host.innerHTML='';
-  cfg.eventos.forEach(function(e,i){
-    var el=document.createElement('div'); el.className='item';
-    el.innerHTML='<label class="pe__add" style="padding:0;overflow:hidden">'+(e.foto?'<img src="'+esc(e.foto)+'" alt="" style="width:100%;height:100%;object-fit:cover">':'<span>Foto (opcional)</span>')+'<input type="file" accept="image/*" aria-label="Foto do evento"></label>'
-      +'<div class="item__f"><div class="field"><label>Nome do evento<input type="text" value="'+esc(e.titulo)+'" data-k="titulo" maxlength="60" placeholder="Ex.: Música ao vivo"></label></div><div class="field"><label>Data<input type="date" value="'+esc(e.data)+'" data-k="data"></label></div><div class="field"><label>Descrição (opcional)<textarea data-k="desc" rows="2" placeholder="Conte o que vai acontecer">'+esc(e.desc)+'</textarea></label></div></div>'
-      +'<button type="button" class="btn btn--sm btn--line">Remover</button>';
-    el.querySelector('input[type=file]').addEventListener('change',function(ev){files(ev.target).then(function(a){if(a[0]){e.foto=a[0];eventos();save()}})});
-    $$('[data-k]',el).forEach(function(inp){inp.addEventListener('input',function(){e[inp.dataset.k]=inp.value;save()})});
-    el.querySelector('button').addEventListener('click',function(){cfg.eventos.splice(i,1);eventos();save()});
-    host.appendChild(el);
-  });
-}
-$('#ev-add').addEventListener('click',function(){cfg.eventos.push({titulo:'',data:'',desc:'',foto:''});eventos();save()});
-/* espaços ocupados */
-function bloqueios(){
-  var sel=$('#bl-esp'); sel.innerHTML=''; cfg.tipos.forEach(function(t){for(var i=1;i<=t.qtd;i++)sel.add(new Option(t.id+' '+i,t.id+' '+i))});
-  var ul=$('#bl-list'); ul.innerHTML='';
-  cfg.bloqueios.sort(function(a,b){return a.data<b.data?-1:1}).forEach(function(b,i){
-    var li=document.createElement('li'); li.className='row note'; li.innerHTML='<b>'+esc(b.esp)+'</b> <span>ocupado em '+esc(CB.br(b.data))+'</span> <button type="button" class="link">Liberar</button>';
-    li.querySelector('button').addEventListener('click',function(){cfg.bloqueios.splice(i,1);bloqueios();save()}); ul.appendChild(li);
-  });
-  if(!cfg.bloqueios.length)ul.innerHTML='<li class="small">Nenhum espaço marcado como ocupado.</li>';
-}
-$('#bl-add').addEventListener('click',function(){
-  var e=$('#bl-esp').value, d=$('#bl-data').value; if(!e||!d)return;
-  if(!cfg.bloqueios.some(function(b){return b.esp===e&&b.data===d}))cfg.bloqueios.push({esp:e,data:d});
-  bloqueios(); save();
-});
-$$('input[name=avon]').forEach(function(r){r.addEventListener('change',function(){cfg.aviso.on=r.value==='1';save()})});
-$('#a-aviso').addEventListener('input',function(e){cfg.aviso.texto=e.target.value.trim();save()});
-
-function fill(){
-  eventos(); bloqueios(); $$('input[name=avon]').forEach(function(r){r.checked=(r.value==='1')===cfg.aviso.on}); $('#a-aviso').value=cfg.aviso.texto;
-  $('#a-nome').value=cfg.nome; $('#a-faixa').value=cfg.faixa.join('\n');
-  photos($('#pe-hero'),cfg.hero,{max:3}); areas(); itens('coz'); itens('dri'); photos($('#pe-gal'),cfg.galeria);
-}
-$('#a-nome').addEventListener('input',function(e){cfg.nome=e.target.value.trim()||'Cumbuco Beach';save()});
-$('#a-faixa').addEventListener('input',function(e){cfg.faixa=e.target.value.split('\n').map(function(x){return x.trim()}).filter(Boolean);save()});
-/* Instagram automático: confere se o robô já guardou fotos no site */
-(function(){
-  var el=$('#ig-estado'), nao='Ainda não está ligado. A faixa está mostrando as fotos enviadas por você.';
-  if(!el||!window.fetch)return;
-  fetch('insta.json',{cache:'no-cache'}).then(function(r){if(!r.ok)throw new Error('sem lista');return r.json()}).then(function(j){
-    var n=(j&&j.fotos||[]).length, d=j&&j.atualizado?new Date(j.atualizado):null, quando='';
-    if(!n){el.textContent=nao;return}
-    if(d&&!isNaN(d))quando=', atualizadas em '+d.toLocaleDateString('pt-BR')+' às '+d.toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'});
-    el.textContent='Está ligado: a faixa mostra '+n+' fotos do Instagram'+quando+'.'; el.classList.add('ok');
-  }).catch(function(){el.textContent=nao});
-})();
-
-/* abas */
-var tabs=$$('.adm__tabs .tab');
-tabs.forEach(function(t){t.addEventListener('click',function(){tabs.forEach(function(b){b.setAttribute('aria-selected',b===t)});$$('[data-p]').forEach(function(p){p.hidden=p.dataset.p!==t.dataset.t});if(t.dataset.t==='areas')areas();
-  var u=t.dataset.t==='usuarios';$$('#pn-abas [data-aba]').forEach(function(a){if((a.dataset.aba==='usuarios')===u)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});
-  if(u){if(location.hash!=='#usuarios')history.replaceState(null,'','#usuarios');document.dispatchEvent(new Event('cb-usuarios'))}else if(location.hash==='#usuarios')history.replaceState(null,'',location.pathname)})});
-function pelaBarra(){var n=location.hash==='#usuarios'?'usuarios':'geral',t=tabs.filter(function(b){return b.dataset.t===n})[0],at=tabs.filter(function(b){return b.getAttribute('aria-selected')==='true'})[0];if(t&&(n==='usuarios'||(at&&at.dataset.t==='usuarios')))t.click()}
-window.addEventListener('hashchange',pelaBarra); $('#pn-abas').addEventListener('click',function(e){var a=e.target.closest('[data-aba]');if(!a)return;e.preventDefault();history.replaceState(null,'',a.dataset.aba==='usuarios'?'#usuarios':location.pathname);pelaBarra()}); if(location.hash==='#usuarios')pelaBarra();
-
-/* cópia */
-$('#b-exp').addEventListener('click',function(){
-  var a=document.createElement('a'); a.href=URL.createObjectURL(new Blob([JSON.stringify(cfg)],{type:'application/json'})); a.download='cumbuco-beach-configuracoes.json'; document.body.appendChild(a); a.click(); a.remove();
-  $('#b-res').textContent='Arquivo de configurações gerado.';
-});
-$('#b-imp').addEventListener('change',function(e){
-  var f=e.target.files[0]; if(!f)return;
-  f.text().then(function(t){cfg=CB.merge(JSON.parse(t));fill();save();$('#b-res').textContent='Configurações importadas.'}).catch(function(){$('#b-res').textContent='Esse arquivo não é uma cópia válida.'});
-  e.target.value='';
-});
-var armed=false;
-$('#b-reset').addEventListener('click',function(e){
-  if(!armed){armed=true;e.target.textContent='Confirmar: apagar minhas alterações';return}
-  armed=false; e.target.textContent='Voltar ao padrão';
-  CB.reset().then(function(){cfg=CB.clone(CB.DEF);fill();return CB.save(cfg)}).then(function(){$('#b-res').textContent='O site voltou ao conteúdo padrão.'},function(e){$('#b-res').textContent='Voltou ao padrão neste aparelho, mas não consegui publicar no site. '+((e&&e.message)||'')});
-});
-
-CB.load().then(function(c){cfg=c;fill()});
-})();
-</script>
-<script>
-/* usuários da área do administrador: função "equipe" do Supabase (supabase/functions/equipe/index.ts) */
-(function(){
-'use strict';
-var B=(window.CB&&CB.banco)||{}, $=function(s){return document.querySelector(s)}, carregado=false, eu='';
-function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
-function chamar(corpo){
-  return CB.tokenPainel().then(function(t){
-    return fetch(String(B.url).replace(/\/+$/,'')+'/functions/v1/equipe',{method:'POST',headers:{apikey:B.chave,Authorization:'Bearer '+t,'Content-Type':'application/json'},body:JSON.stringify(corpo)});
-  }).then(function(r){
-    return r.text().then(function(t){var j=null;try{j=t?JSON.parse(t):null}catch(e){}
-      if(r.status===404){var f=new Error('falta');f.falta=true;throw f}
-      if(!r.ok)throw new Error((j&&(j.erro||j.message||j.msg))||('erro '+r.status));
-      return j||{}});
-  },function(e){if(e&&/Entre|sessão/.test(e.message||''))throw e;var f=new Error('falta');f.falta=true;throw f});
-}
-function quando(s){return s?new Date(s).toLocaleDateString('pt-BR'):''}
-function listar(){
-  var st=$('#us-estado'); st.textContent='Carregando os usuários…';
-  chamar({acao:'listar'}).then(function(j){
-    carregado=true; eu=j.eu||''; $('#us-ativar').hidden=true; $('#us-novo').hidden=false;
-    var l=(j.usuarios||[]).slice().sort(function(a,b){return String(a.nome||a.email).localeCompare(String(b.nome||b.email))});
-    st.textContent=l.length+(l.length===1?' pessoa tem acesso.':' pessoas têm acesso.');
-    $('#us-list').innerHTML=l.map(function(u){
-      return '<li data-id="'+esc(u.id)+'"><div><b>'+esc(u.nome||u.email)+(u.id===eu?' (você)':'')+'</b><span>'+(u.nome?'Entra com nome de usuário':'Entra com e-mail')+' · criado em '+esc(quando(u.criado))+(u.ultimo?' · último acesso em '+esc(quando(u.ultimo)):' · ainda não entrou')+'</span></div>'+
-        (u.id===eu?'':'<button type="button" class="btn btn--sm btn--line" data-tirar>Tirar acesso</button>')+'</li>'}).join('');
-  },function(e){
-    $('#us-list').innerHTML='';
-    if(e.falta){$('#us-ativar').hidden=false;$('#us-novo').hidden=true;st.textContent='O cadastro de usuários ainda não está ligado no Supabase. Veja o passo a passo abaixo.'}
-    else st.textContent='Não consegui carregar os usuários. '+e.message;
-  });
-}
-document.addEventListener('cb-usuarios',function(){if(!carregado)listar()});
-$('#us-conferir').addEventListener('click',listar);
-$('#us-form').addEventListener('submit',function(e){
-  e.preventDefault(); var m=$('#us-msg'), em=$('#us-email').value.trim(), se=$('#us-senha').value; m.dataset.s='error';
-  if(em.indexOf('@')>=0?!/^[^@\s]+@[^@\s]+\.[a-z]{2,}$/i.test(em):em.length<3){m.textContent='Escreva um e-mail válido ou um nome com pelo menos 3 letras.';$('#us-email').focus();return}
-  if(se.length<8){m.textContent='A senha precisa ter pelo menos 8 caracteres.';$('#us-senha').focus();return}
-  m.dataset.s=''; m.textContent='Criando…'; var bt=e.target.querySelector('button'); bt.disabled=true;
-  chamar({acao:'criar',login:em,senha:se}).then(function(){bt.disabled=false;m.textContent='Usuário criado. Passe o '+(em.indexOf('@')>=0?'e-mail':'nome de usuário')+' e a senha para a pessoa.';$('#us-email').value='';$('#us-senha').value='';listar()},
-    function(er){bt.disabled=false;m.dataset.s='error';m.textContent=er.falta?'O cadastro ainda não está ligado no Supabase.':'Não consegui criar. '+er.message});
-});
-$('#us-list').addEventListener('click',function(e){
-  var b=e.target.closest('[data-tirar]'); if(!b)return; var li=b.closest('li');
-  if(!b.dataset.ok){b.dataset.ok='1';b.textContent='Confirmar: tirar o acesso';return}
-  b.disabled=true;
-  chamar({acao:'excluir',id:li.getAttribute('data-id')}).then(listar,function(er){b.disabled=false;delete b.dataset.ok;b.textContent='Tirar acesso';$('#us-estado').textContent='Não consegui tirar o acesso. '+er.message});
-});
-})();
-</script>
-<script>
-/* porta da área do administrador: mesmo login (Supabase) da página reservas.html */
-(function(){
-'use strict';
-var B=(window.CB&&CB.banco)||{}, U=String(B.url||'').replace(/\/+$/,''), C=B.chave||'', K='cb_painel_sessao';
-var $=function(s){return document.querySelector(s)}, raiz=document.documentElement;
-function sessao(){try{return JSON.parse(localStorage.getItem(K)||'null')}catch(e){return null}}
-function guardar(j){var s={a:j.access_token,r:j.refresh_token,x:Date.now()+((+j.expires_in||3600)-60)*1000};try{localStorage.setItem(K,JSON.stringify(s))}catch(e){}return s}
-function pedir(caminho,o){
-  o=o||{}; var h={apikey:C,'Content-Type':'application/json'}; if(o.token)h.Authorization='Bearer '+o.token;
-  return fetch(U+caminho,{method:o.metodo||'GET',headers:h,body:o.corpo?JSON.stringify(o.corpo):undefined}).then(function(r){
-    return r.text().then(function(t){var j=null;try{j=t?JSON.parse(t):null}catch(e){}
-      if(!r.ok){var er=new Error((j&&(j.error_description||j.msg||j.message))||('erro '+r.status));er.status=r.status;throw er}return j});
-  });
-}
-function abrir(){raiz.className=raiz.className.replace(/\s*cb-tranca/g,'');$('#porta-area').hidden=true;$('#p-sair').hidden=false}
-function fechar(msg){
-  try{localStorage.removeItem(K)}catch(e){}
-  if(!/cb-tranca/.test(raiz.className))raiz.className+=' cb-tranca';
-  $('#porta-area').hidden=false;$('#p-sair').hidden=true;$('#p-msg').dataset.s=msg?'error':'';$('#p-msg').textContent=msg||'';
-}
-function conferir(){
-  var s=sessao(); if(!s||!s.a){fechar('');
-    /* primeiro acesso (nenhum usuário criado ainda): é feito na página de reservas */
-    fetch(U+'/functions/v1/equipe',{method:'POST',headers:{apikey:C,'Content-Type':'application/json'},body:JSON.stringify({acao:'estado'})}).then(function(r){return r.json()}).then(function(j){if(j&&j.vazio)location.replace('reservas.html')}).catch(function(){});
-    return}
-  var t=Date.now()<s.x?Promise.resolve(s.a):pedir('/auth/v1/token?grant_type=refresh_token',{metodo:'POST',corpo:{refresh_token:s.r}}).then(function(j){return guardar(j).a});
-  t.then(function(a){return pedir('/auth/v1/user',{token:a})}).then(abrir,function(e){
-    if(e&&e.status)fechar('A sessão terminou. Entre de novo.'); /* o banco recusou a sessão */
-    else abrir(); /* sem internet ou banco em pausa: este aparelho já tinha entrado antes */
-  });
-}
-$('#p-form').addEventListener('submit',function(e){
-  e.preventDefault(); var m=$('#p-msg'), em=$('#p-email').value.trim(), se=$('#p-senha').value;
-  m.dataset.s=''; if(!em||!se){m.dataset.s='error';m.textContent='Escreva o e-mail ou nome de usuário e a senha.';return}
-  m.textContent='Entrando…';
-  pedir('/auth/v1/token?grant_type=password',{metodo:'POST',corpo:{email:CB.loginEmail(em),password:se}}).then(function(j){
-    guardar(j);$('#p-senha').value='';m.textContent='';abrir();
-  },function(er){
-    m.dataset.s='error';
-    m.textContent=/invalid login|invalid_grant/i.test(er.message)?'Usuário ou senha incorretos.':
-      er.status?'O Supabase respondeu: '+er.message:'Não consegui falar com o banco. Confira a internet ou se o Supabase está em pausa.';
-  });
-});
-$('#p-sair').addEventListener('click',function(){
-  var s=sessao(); if(s)pedir('/auth/v1/logout',{metodo:'POST',token:s.a}).catch(function(){});
-  fechar('');
-});
-if(!U||!C){$('#porta-area').hidden=false;$('#p-msg').dataset.s='error';$('#p-msg').textContent='O banco está desligado em js/site.js (bloco BANCO), então não há como entrar.';$('#p-form').querySelector('button').disabled=true}
-else conferir();
-})();
-</script>
+<script src="js/pg/admin-2.js"></script>
+<script src="js/pg/admin-3.js"></script>
+<script src="js/pg/admin-4.js"></script>
 </body>
 </html>

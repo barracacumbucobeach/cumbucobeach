@@ -6,13 +6,8 @@
 import { createClient } from "jsr:@supabase/supabase-js@2";
 
 const DOMINIO = "equipe.cumbucobeach.com.br";
-const cors = {
-  "Access-Control-Allow-Origin": "*",
-  "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
-  "Access-Control-Allow-Methods": "POST, OPTIONS",
-};
-const json = (corpo: unknown, status = 200) =>
-  new Response(JSON.stringify(corpo), { status, headers: { ...cors, "Content-Type": "application/json" } });
+// Só o site da barraca pode chamar esta função pelo navegador.
+const ORIGENS = ["https://cumbucobeach.com.br", "https://www.cumbucobeach.com.br"];
 
 function paraEmail(login: string): string {
   const s = login.trim().toLowerCase();
@@ -22,8 +17,19 @@ function paraEmail(login: string): string {
 }
 
 Deno.serve(async (req) => {
+  const origem = req.headers.get("Origin") || "";
+  const cors = {
+    "Access-Control-Allow-Origin": ORIGENS.includes(origem) ? origem : ORIGENS[0],
+    "Vary": "Origin",
+    "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
+    "Access-Control-Allow-Methods": "POST, OPTIONS",
+  };
+  const json = (corpo: unknown, status = 200) =>
+    new Response(JSON.stringify(corpo), { status, headers: { ...cors, "Content-Type": "application/json", "Cache-Control": "no-store", "X-Content-Type-Options": "nosniff" } });
   if (req.method === "OPTIONS") return new Response("ok", { headers: cors });
   if (req.method !== "POST") return json({ erro: "Use POST." }, 405);
+  if (origem && !ORIGENS.includes(origem)) return json({ erro: "Origem não permitida." }, 403);
+  if (Number(req.headers.get("Content-Length") || 0) > 4000) return json({ erro: "Pedido grande demais." }, 413);
   try {
     const admin = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!, {
       auth: { persistSession: false, autoRefreshToken: false },
@@ -37,7 +43,7 @@ Deno.serve(async (req) => {
       if (porNome ? login.length < 3 || !email : !/^[^@\s]+@[^@\s]+\.[a-z]{2,}$/i.test(email)) {
         return { erro: porNome ? "O nome de usuário precisa ter pelo menos 3 letras." : "Confira o e-mail." };
       }
-      if (senha.length < 8) return { erro: "A senha precisa ter pelo menos 8 caracteres." };
+      if (senha.length < 8 || senha.length > 72) return { erro: "A senha precisa ter de 8 a 72 caracteres." };
       return { email, porNome };
     };
     const criar = async (email: string, porNome: boolean) => {
@@ -111,6 +117,7 @@ Deno.serve(async (req) => {
     }
     return json({ erro: "Pedido desconhecido." }, 400);
   } catch (e) {
-    return json({ erro: String((e as Error)?.message || e) }, 500);
+    console.error("equipe:", e);
+    return json({ erro: "Erro interno. Tente de novo." }, 500);
   }
 });

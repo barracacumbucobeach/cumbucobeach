@@ -161,3 +161,23 @@ Uma área só, com um login só. Tem três partes:
 
 ### Link compartilhado
 `img/compartilhar.jpg` (1200 x 630, com a logo) é a imagem que aparece quando o link do site é enviado no WhatsApp, Instagram ou Facebook. Título e descrição ficam nas linhas `og:` do começo de `index.html`, `reservar.html` e `cardapio.html`. O WhatsApp guarda a prévia antiga por um tempo; em link já enviado ela pode demorar a mudar.
+
+## Segurança (dezembro de 2026)
+
+O que está aplicado:
+- **Política de segurança de conteúdo (CSP)** em todas as páginas: o navegador só roda scripts do próprio site e só conversa com o Supabase da barraca. Por isso não existe mais script escrito dentro das páginas: eles ficam em `js/pg/`. Ao criar página nova, copie as três linhas de segurança do começo do `index.html` e coloque os scripts em arquivos.
+- `js/seguro.js` impede o site de ser aberto dentro de outra página (golpe de clique escondido).
+- **Banco:** visitante só consegue enviar reserva (por uma função que confere cada campo) e ler as configurações do site. Reservas, contatos e usuários só aparecem para quem está logado e faz parte da equipe.
+- **Limites contra enxurrada de pedidos:** 6 reservas por hora por telefone, 120 por hora e 600 por dia no site inteiro. Acima disso o registro no banco é recusado, mas o WhatsApp continua funcionando.
+- **Histórico:** toda alteração ou exclusão de reserva guarda uma cópia de como ela estava e de quem mexeu (tabela `privado.historico_reservas`, fora do alcance do site). Serve para recuperar algo apagado por engano ou por má-fé.
+- **Fotos enviadas:** só JPG, PNG ou WebP, até 5 MB, e só pela equipe.
+- **Função de usuários (`equipe`):** só aceita chamadas vindas de cumbucobeach.com.br, confere o login e a equipe em toda ação e não mostra erro interno.
+- **Senha:** cada usuário troca a própria em Usuários, "Trocar a minha senha".
+- **Política de privacidade** em `politica-privacidade.html`, com link na reserva e no rodapé.
+- Nenhuma senha ou chave secreta fica no site nem no repositório. A chave que aparece em `js/site.js` é a pública, feita para ficar no navegador.
+
+O que depende do dono das contas (não dá para fazer pelo site):
+1. **Supabase › Authentication › Sign In / Providers:** desligar "Allow new users to sign up". Os usuários continuam sendo criados pela aba Usuários.
+2. **Verificação em duas etapas** nas contas do GitHub, do Supabase e do Gmail usado nelas.
+3. **GitHub › Settings › Pages:** conferir se "Enforce HTTPS" está marcado.
+4. **Opcional, contra ataque para derrubar o site:** colocar o domínio atrás do Cloudflare (plano grátis).

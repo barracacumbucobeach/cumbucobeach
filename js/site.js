@@ -206,7 +206,7 @@ document.addEventListener('error',function(e){
 function reset(){return idb().then(function(db){return new Promise(function(res){var t=db.transaction('kv','readwrite');t.objectStore('kv').delete('cfg');t.oncomplete=function(){res(true)}})}).catch(function(){try{localStorage.removeItem('cb_cfg')}catch(e){}return true})}
 
 var $=function(s,r){return (r||document).querySelector(s)},$$=function(s,r){return Array.prototype.slice.call((r||document).querySelectorAll(s))};
-function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
 var reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 /* idiomas: o texto em português é a chave; js/i18n.js traz inglês e espanhol */

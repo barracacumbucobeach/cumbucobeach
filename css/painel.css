@@ -117,3 +117,10 @@ button.rs__tile:hover{border-color:var(--ln)}
 /* campos do login: fundo claro e contorno, para aparecerem sobre o fundo da página */
 .rs__login .field input,#porta .field input{background:var(--paper);box-shadow:inset 0 0 0 2px var(--ln)}
 .rs__login .field label,#porta .field label{color:var(--deep);font-weight:600}
+
+/* política de privacidade */
+.pp__nav{display:flex}
+.pp .wrap{max-width:780px}
+.pp h2{margin:26px 0 6px;font-family:var(--font-d);font-weight:600;font-size:1.3rem;color:var(--deep)}
+.pp p{margin:0 0 10px;color:var(--deep)}
+.pp a{color:var(--deep);font-weight:600}

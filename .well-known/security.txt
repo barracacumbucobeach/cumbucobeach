@@ -1,0 +1,4 @@
+Contact: https://wa.me/5585981777390
+Preferred-Languages: pt-BR, en
+Canonical: https://cumbucobeach.com.br/.well-known/security.txt
+Expires: 2027-12-07T00:00:00.000Z
