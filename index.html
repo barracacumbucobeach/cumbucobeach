@@ -1,200 +1,544 @@
-<!DOCTYPE html>
-<html lang="pt-BR">
+<!doctype html>
+<html lang="pt-BR" class="no-js">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Barraca Cumbuco Beach — Reserve sua mesa pé na areia</title>
-<meta name="description" content="Reserve sua mesa na Barraca Cumbuco Beach, em Tabuba, Caucaia (CE). Escolha o ambiente, a data e o horário e envie a reserva pelo WhatsApp.">
-<meta name="theme-color" content="#0D3A50">
-<meta name="referrer" content="strict-origin-when-cross-origin">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Cumbuco Beach | Guarde seu lugar de frente pro mar</title>
+<meta name="description" content="Música, sol, mar, comida boa e alegria. Guarde sua mesa, tenda ou salão na Barraca Cumbuco Beach, em Tabuba, Caucaia (CE), direto pelo WhatsApp.">
+<meta name="theme-color" content="#FBF1D4">
 <meta property="og:type" content="website">
-<meta property="og:site_name" content="Barraca Cumbuco Beach">
-<meta property="og:title" content="Barraca Cumbuco Beach — Reserve sua mesa pé na areia">
-<meta property="og:description" content="Escolha o ambiente, a data e o horário e envie a reserva pelo WhatsApp.">
-<meta property="og:url" content="https://cumbucobeach.com.br/">
-<meta property="og:image" content="https://cumbucobeach.com.br/assets/logo/link-preview.png">
+<meta property="og:title" content="Cumbuco Beach | Guarde seu lugar de frente pro mar">
+<meta property="og:description" content="Música, sol, mar, comida boa e alegria. Reserve sua mesa, tenda ou salão direto pelo WhatsApp.">
+<meta property="og:image" content="https://cumbucobeach.com.br/img/topo-tenda.jpg">
 <meta property="og:locale" content="pt_BR">
 <meta name="twitter:card" content="summary_large_image">
-<link rel="icon" href="assets/logo/favicon.png">
-<link rel="preload" href="assets/fonts/bricolage-grotesque-latin-standard-normal.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="css/fonts.css?v=20261026d">
-<link rel="stylesheet" href="css/site.css?v=20261026d">
-<script>document.documentElement.className += ' js';</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Restaurant","name":"Barraca Cumbuco Beach","image":"https://cumbucobeach.com.br/img/topo-tenda.jpg","telephone":"+55 85 98177-7390","servesCuisine":["Frutos do mar","Brasileira"],"address":{"@type":"PostalAddress","streetAddress":"Av. Central, 49","addressLocality":"Caucaia","addressRegion":"CE","addressCountry":"BR"},"openingHoursSpecification":[{"@type":"OpeningHoursSpecification","dayOfWeek":["Monday","Tuesday","Wednesday","Thursday","Friday","Saturday","Sunday"],"opens":"09:00","closes":"17:00"}],"acceptsReservations":"True","sameAs":["https://www.instagram.com/cumbucobeachbrasil/"]}</script>
+<script>document.documentElement.classList.remove('no-js');document.documentElement.classList.add('js')</script>
+<link rel="stylesheet" href="css/site.css">
+<link rel="stylesheet" href="css/fx.css">
+<link rel="stylesheet" href="css/menu.css">
 </head>
 <body>
-<header id="topo"></header>
+<div class="ld" id="ld" aria-hidden="true"><div class="ld__logo"><i class="ld__rays"></i><img src="img/logo.png" alt=""></div><span class="ld__bar"><i></i></span></div>
+<div class="day" id="day" aria-hidden="true"><span class="day__h" id="day-h">9h</span><span class="day__track"><i class="day__sun" id="day-sun"></i></span></div>
 
-<main>
-  <section class="hero" aria-labelledby="hero-titulo">
-    <div class="wrap hero__grade">
-      <div>
-        <h1 id="hero-titulo"><span class="l"><span>Sua mesa</span></span><span class="l"><span>pé na areia</span></span><span class="l"><span>no Cumbuco.</span></span></h1>
-        <p class="lead">Escolha onde quer ficar — na areia, no salão coberto ou numa tenda — e mande a reserva direto para o nosso WhatsApp. Leva menos de um minuto.</p>
-        <div class="hero__acoes">
-          <a class="btn" href="reservar.html">Reservar mesa <i data-ico="seta"></i></a>
-          <a class="btn btn--claro" href="#ambientes">Ver os ambientes</a>
-        </div>
-        <div class="hero__info">
-          <span><i data-ico="pin"></i>Tabuba, Caucaia (CE)</span>
-          <span><i data-ico="relogio"></i>Todos os dias, 9h às 17h</span>
-        </div>
+<header class="nav" id="nav">
+  <div class="wrap nav__in">
+    <a class="nav__logo" href="index.html" aria-label="Início"><span class="badge"><img src="img/logo.png" alt="" width="420" height="325"></span></a>
+    <nav class="nav__links" aria-label="Principal">
+      <span class="status" id="status" role="status"><i></i><span>Aberto todos os dias, das 9h às 17h</span></span>
+      <a href="#ambientes">Ambientes</a>
+      <a href="#seu-dia">Seu dia</a>
+      <a class="btn btn--sm btn--teal nav__menu" href="cardapio.html">Cardápio</a>
+      <a href="#fotos">Fotos</a>
+      <a href="#chegar">Como chegar</a>
+      <div class="lang" id="lang" role="group" aria-label="Idioma"></div>
+      <a class="btn btn--sm" href="reservar.html">Reservar</a>
+    </nav>
+  </div>
+</header>
+
+<main id="topo">
+
+  <section class="hero" aria-label="Início">
+    <div class="wrap"><p class="aviso" id="aviso" role="status" hidden></p></div>
+    <div class="wrap hero__in">
+      <div class="hero__text">
+        <h1>Guarde seu lugar na <span data-nome>Cumbuco Beach</span>.</h1>
+        <p class="rot" aria-live="off">Hoje combina com <b id="rot">um coco gelado.</b></p>
+        <p class="lead">Música, sol, mar, comida boa e alegria. Escolha o dia e a gente separa a mesa, a tenda ou o salão para você.</p>
+        <form class="quick" id="quick" action="reservar.html" method="get" aria-label="Começar uma reserva">
+          <div><label for="q-data">Dia</label><input id="q-data" name="data" type="date" required></div>
+          <div><label for="q-pes">Pessoas</label>
+            <select id="q-pes" name="pes"><option>2</option><option>3</option><option>4</option><option>5</option><option>6</option><option>7</option><option>8</option><option>9</option><option>10</option><option>11</option><option>12</option><option value="mais de 12">12+</option><option>1</option></select></div>
+          <div><label for="q-amb">Lugar</label>
+            <select id="q-amb" name="amb"><option value="">Qualquer</option><option value="Área">Área</option><option value="Tenda">Tenda</option><option value="Salão">Salão</option></select></div>
+          <button class="btn" type="submit">Reservar</button>
+        </form>
+        <div class="hero__live" id="live" role="status"></div>
+        <a class="hmenu" href="cardapio.html"><span class="hmenu__ic" aria-hidden="true"></span><span><b>Cardápio completo</b><small>Veja os pratos e preços, baixe ou abra no celular</small></span><span class="hmenu__go">Abrir cardápio</span></a>
       </div>
-
-      <div class="cena" aria-hidden="true">
-        <div class="cena__sol" data-sol></div>
-        <div class="cena__arcos">
-          <figure class="arco"><img src="assets/images/ambientes/mesas-praia-sol-poente.jpg" alt="" width="900" height="1600"><figcaption>Sol poente</figcaption></figure>
-          <figure class="arco"><img src="assets/images/ambientes/mesas-praia-central.jpg" alt="" width="900" height="1600"><figcaption>Pé na areia</figcaption></figure>
-          <figure class="arco"><img src="assets/images/ambientes/tendas.jpg" alt="" width="900" height="1600"><figcaption>Tendas</figcaption></figure>
-        </div>
-        <div class="cena__onda">
-          <svg viewBox="0 0 600 120" preserveAspectRatio="none">
-            <path class="onda-mov" fill="#1C9AA0" d="M-40 56 C 60 22, 150 22, 250 54 S 430 92, 530 56 S 640 30, 680 46 L 680 70 C 640 56, 610 58, 530 82 S 350 118, 250 80 S 60 48, -40 80 Z"/>
-            <path class="onda-mov" style="animation-duration:9s;animation-direction:alternate-reverse" fill="#0D3A50" d="M-40 88 C 70 64, 160 66, 260 90 S 440 118, 540 90 S 640 76, 680 84 L 680 100 C 640 94, 620 96, 540 108 S 350 128, 260 106 S 70 84, -40 104 Z"/>
-          </svg>
+      <div class="mwrap">
+        <div class="spin" id="spin"><svg viewBox="0 0 200 200" class="spin__t" aria-hidden="true"><defs><path id="circ" d="M100,100 m-80,0 a80,80 0 1,1 160,0 a80,80 0 1,1 -160,0"/></defs><text><textPath href="#circ" id="spin-tx" textLength="495"></textPath></text></svg><img src="img/logo.png" alt="Barraca Cumbuco Beach" width="420" height="325"></div>
+        <div class="mosaic" id="mosaic">
+          <figure class="wide" data-speed="-.06"><img id="h0" src="img/topo-tenda.jpg" alt="Tenda na areia de frente para o mar" width="940" height="587"></figure>
+          <figure class="sq" data-speed=".05"><img id="h1" src="img/casal-coco.jpg" alt="Clientes na barraca" width="940" height="1250"></figure>
+          <figure class="sq" data-speed="-.12"><img id="h2" src="img/camarao-crocante.jpg" alt="Prato da casa" width="940" height="1252"></figure>
         </div>
       </div>
     </div>
   </section>
 
-  <section class="secao" id="ambientes" aria-labelledby="amb-titulo" style="padding-top:clamp(40px,6vw,80px)">
+  <div class="marq" aria-label="O que você encontra por aqui"><div class="marq__t" id="marq"></div></div>
+  <div class="marq marq--b" aria-hidden="true"><div class="marq__t" id="marq2"></div></div>
+
+  <section class="say" id="say" aria-label="O dia na barraca">
+    <div class="say__pin"><div class="wrap say__g">
+      <p class="say__p" id="say-p">Aqui o dia começa com o pé na areia, passa por uma peixada de frente pro mar e segue até o último brinde da tarde.</p>
+      <div class="say__pics" id="say-pics" aria-hidden="true">
+        <figure><img src="img/coco-praia.jpg" alt=""><figcaption><b>9h</b> <span>Pé na areia</span></figcaption></figure>
+        <figure><img src="img/caranguejo.jpg" alt=""><figcaption><b>12h</b> <span>Almoço de frente pro mar</span></figcaption></figure>
+        <figure><img src="img/gin-tonica.jpg" alt=""><figcaption><b>15h</b> <span>A tarde pede um brinde</span></figcaption></figure>
+        <i class="say__sun"></i>
+      </div>
+    </div></div>
+  </section>
+
+  <section class="stats" aria-label="A barraca em números"><div class="wrap stats__g" id="stats"></div></section>
+
+  <section class="sect agenda" id="agenda" aria-labelledby="h-ag" hidden>
     <div class="wrap">
-      <div class="secao__cab" data-rev>
-        <h2 id="amb-titulo">Onde você quer ficar?</h2>
-        <p class="lead">São dez espaços entre a areia, os salões cobertos e as tendas. Escolha um e reserve direto dele.</p>
+      <div class="head rv">
+        <h2 id="h-ag">Vem aí na <span data-nome>Cumbuco Beach</span></h2>
+        <p class="lead">Escolha a data e já garanta o seu lugar.</p>
       </div>
-      <div data-rev>
-        <div class="abas" role="tablist" aria-label="Tipos de ambiente" id="abas"><span class="abas__marca" aria-hidden="true"></span></div>
-        <p class="abas__resumo" id="abas-resumo"></p>
-      </div>
-      <div class="trilho" id="trilho" role="tabpanel" aria-live="polite"></div>
+      <div class="evs" id="evs"></div>
     </div>
   </section>
 
-  <section class="secao mar" aria-labelledby="como-titulo">
-    <div class="mar__borda mar__borda--topo" aria-hidden="true"><svg viewBox="0 0 1440 80" preserveAspectRatio="none"><path fill="currentColor" d="M0 50 C 240 10, 480 10, 720 44 S 1200 80, 1440 30 V 80 H 0 Z"/></svg></div>
+  <section class="sect" id="ocasioes" aria-labelledby="h-why">
     <div class="wrap">
-      <div class="secao__cab" data-rev>
-        <h2 id="como-titulo">Reservar é simples assim</h2>
-        <p class="lead">Sem cadastro e sem senha. A equipe recebe tudo no WhatsApp e confirma por lá.</p>
+      <div class="head rv">
+        <h2 id="h-why">Qual é a ocasião?</h2>
+        <p class="lead">Escolha o momento e a reserva já abre pronta, com o lugar e o número de pessoas sugeridos.</p>
       </div>
-      <ol class="passos" data-rev>
-        <li class="passo"><h3>Escolha o local</h3><p>Areia, salão coberto ou tenda — veja as fotos de cada espaço antes de decidir.</p></li>
-        <li class="passo"><h3>Marque dia, hora e pessoas</h3><p>Reservas das 9h às 14h30, todos os dias. Diga quantas pessoas vêm com você.</p></li>
-        <li class="passo"><h3>Envie pelo WhatsApp</h3><p>Seus dados vão prontos numa mensagem. É só tocar em enviar e aguardar a confirmação.</p></li>
-      </ol>
-      <div style="margin-top:clamp(40px,5vw,64px)" data-rev><a class="btn" href="reservar.html">Começar minha reserva <i data-ico="seta"></i></a></div>
-    </div>
-    <div class="mar__borda mar__borda--base" aria-hidden="true"><svg viewBox="0 0 1440 80" preserveAspectRatio="none"><path fill="currentColor" d="M0 30 C 300 70, 600 70, 900 36 S 1300 10, 1440 40 V 80 H 0 Z"/></svg></div>
-  </section>
-
-  <section class="secao" aria-labelledby="sabor-titulo" style="padding-top:clamp(110px,14vw,190px)">
-    <div class="wrap sabores">
-      <div class="sabores__fotos" data-rev>
-        <figure><img src="assets/images/gallery/gastronomia-peixe.jpg" alt="Peixe frito com batatas, salada e arroz servido na Barraca Cumbuco Beach" loading="lazy" width="899" height="1600"></figure>
-        <figure><img src="assets/images/gallery/cerveja-bolinhos.jpg" alt="Cerveja gelada e bolinhos na mesa de frente para o mar" loading="lazy" width="1080" height="1440"></figure>
-      </div>
-      <div data-rev>
-        <h2 id="sabor-titulo">Peixe fresco, cerveja gelada e o mar na frente.</h2>
-        <p class="lead">Comida de praia feita para dividir, do petisco ao prato principal, servida onde você estiver.</p>
-        <ul class="sabores__lista">
-          <li><i data-ico="peixe"></i><span>Peixes, frutos do mar e porções para a mesa toda.</span></li>
-          <li><i data-ico="copo"></i><span>Cerveja estupidamente gelada, drinks e água de coco.</span></li>
-          <li><i data-ico="carro"></i><span>Estacionamento no local.</span></li>
-        </ul>
+      <div class="occ" id="occ">
+        <a class="occ__i rv" href="reservar.html?oca=Encontro+a+dois&amb=Tenda&pes=2" data-img="img/casal-coco.jpg"><img class="occ__img" src="img/casal-coco.jpg" alt="" loading="lazy" decoding="async"><span class="occ__n">Dia a dois</span><span class="occ__d">Tenda com sombra, vista pro mar e tempo só pra vocês.</span><span class="occ__go">Reservar para dois</span></a>
+        <a class="occ__i rv" href="reservar.html?oca=Almo%C3%A7o+em+fam%C3%ADlia&amb=Sal%C3%A3o&pes=4&hor=12h" data-img="img/peixe-frito.jpg"><img class="occ__img" src="img/peixe-frito.jpg" alt="" loading="lazy" decoding="async"><span class="occ__n">Almoço em família</span><span class="occ__d">Salão coberto, mesa grande e a criançada à vontade.</span><span class="occ__go">Reservar para a família</span></a>
+        <a class="occ__i rv" href="reservar.html?oca=Turma+de+amigos&amb=%C3%81rea&pes=6" data-img="img/cervejas.jpg"><img class="occ__img" src="img/cervejas.jpg" alt="" loading="lazy" decoding="async"><span class="occ__n">Resenha com a turma</span><span class="occ__d">Pé na areia, gelada na mesa e todo mundo junto.</span><span class="occ__go">Reservar para a turma</span></a>
+        <a class="occ__i rv" href="reservar.html?oca=Anivers%C3%A1rio&amb=Sal%C3%A3o&pes=mais+de+12" data-img="img/drink-flor.jpg"><img class="occ__img" src="img/drink-flor.jpg" alt="" loading="lazy" decoding="async"><span class="occ__n">Aniversário na praia</span><span class="occ__d">Comemore de frente pro mar. Conte quantos convidados vêm e a gente organiza.</span><span class="occ__go">Reservar a comemoração</span></a>
       </div>
     </div>
+    <div class="peek" id="peek" aria-hidden="true"><img alt=""></div>
   </section>
 
-  <section class="secao" aria-labelledby="visite-titulo" style="padding-top:0">
-    <div class="wrap visite">
-      <div data-rev>
-        <h2 id="visite-titulo">Venha nos visitar</h2>
-        <ul class="dados">
-          <li><span class="ic"><i data-ico="pin"></i></span><div><strong>Endereço</strong><span>Av. Central, 49 - Tabuba, Caucaia - CE</span></div></li>
-          <li><span class="ic"><i data-ico="relogio"></i></span><div><strong>Funcionamento</strong><span>Todos os dias, das 9h às 17h</span></div></li>
-          <li><span class="ic"><i data-ico="zap"></i></span><div><strong>WhatsApp</strong><a data-zap target="_blank" rel="noopener">(85) 98177-7390</a></div></li>
-        </ul>
-        <div class="visite__acoes">
-          <a class="btn btn--claro" data-maps target="_blank" rel="noopener">Como chegar</a>
+  <section class="hz" id="ambientes" aria-labelledby="h-amb">
+    <div class="hz__pin">
+      <div class="hz__track" id="spaces">
+        <div class="hz__intro">
+          <h2 id="h-amb">Escolha o seu cantinho</h2>
+          <p class="lead">Cada ambiente tem um jeito de curtir o dia. Veja as fotos, escolha o seu e a gente guarda.</p>
+          <p class="hz__hint">Continue rolando</p>
         </div>
       </div>
-      <div class="visite__mapa" data-rev>
-        <iframe title="Mapa da Barraca Cumbuco Beach" loading="lazy" referrerpolicy="no-referrer-when-downgrade" src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d248.862184079914!2d-38.71158384872602!3d-3.6342301194150313!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x7c0cb8c34ad764b%3A0x6885a8fcc3966488!2sBarraca%20Cumbuco%20Beach!5e0!3m2!1spt-BR!2sbr!4v1788209777991!5m2!1spt-BR!2sbr"></iframe>
+      <span class="hz__bar"><i id="hz-bar"></i></span>
+    </div>
+  </section>
+
+  <section class="sect plan" id="seu-dia" aria-labelledby="h-plan">
+    <div class="wrap plan__grid">
+      <div class="plan__ctl">
+        <div class="head rv" style="margin:0">
+          <h2 id="h-plan">Monte o seu dia na <span data-nome>Cumbuco Beach</span></h2>
+          <p class="lead">Diga a que horas chega e o que está com vontade. A gente mostra o que combina com o seu dia e já deixa o horário da reserva escolhido.</p>
+        </div>
+        <div class="time">
+          <label class="sr" for="hora">Horário de chegada</label>
+          <div class="time__big" id="hora-t" aria-hidden="true">12h<small>chegando</small></div>
+          <input id="hora" type="range" min="0" max="6" step="1" value="3" aria-valuetext="12h">
+          <div class="ticks" id="ticks" aria-hidden="true"><span>9h</span><span>10h</span><span>11h</span><span>12h</span><span>13h</span><span>14h</span><span>14h30</span></div>
+        </div>
+        <fieldset class="grp">
+          <legend>Pra comer</legend>
+          <div class="chips" role="radiogroup" aria-label="Pra comer">
+            <label class="chip"><input type="radio" name="comer" value="peixe" checked><span>Peixe</span></label>
+            <label class="chip"><input type="radio" name="comer" value="camarao"><span>Camarão</span></label>
+            <label class="chip"><input type="radio" name="comer" value="carne"><span>Carne</span></label>
+            <label class="chip"><input type="radio" name="comer" value="petiscos"><span>Petiscos</span></label>
+          </div>
+        </fieldset>
+        <fieldset class="grp">
+          <legend>Pra beber</legend>
+          <div class="chips" role="radiogroup" aria-label="Pra beber">
+            <label class="chip"><input type="radio" name="beber" value="cerveja" checked><span>Cerveja</span></label>
+            <label class="chip"><input type="radio" name="beber" value="gin"><span>Gin e drinks</span></label>
+            <label class="chip"><input type="radio" name="beber" value="caipirinha"><span>Caipirinha</span></label>
+            <label class="chip"><input type="radio" name="beber" value="coco"><span>Água de coco</span></label>
+          </div>
+        </fieldset>
+        <div class="scene" id="scene" aria-live="polite"><h3 id="sc-t"></h3><p id="sc-p"></p></div>
+        <div class="picks" id="picks"></div>
+        <div class="plan__go">
+          <a class="btn" id="plan-go" href="reservar.html">Reservar nesse horário</a>
+          <span class="small">Reservas até as 14h30. A barraca fica aberta até as 17h.</span>
+        </div>
+      </div>
+      <div class="stack" id="stack">
+        <img data-c="peixe" src="img/peixada.jpg" alt="Peixada servida em travessa, com pirão e arroz" loading="lazy">
+        <img data-c="camarao" src="img/camarao-crocante.jpg" alt="Camarões empanados" loading="lazy">
+        <img data-c="carne" src="img/carne-farofa.jpg" alt="Carne em cubos com farofa e fritas" loading="lazy">
+        <img data-c="petiscos" src="img/skol-bolinhos.jpg" alt="Bolinhos com cerveja gelada" loading="lazy">
+        <p class="stack__cap" id="stack-cap"></p>
       </div>
     </div>
   </section>
 
-  <section class="wrap" aria-labelledby="final-titulo">
-    <div class="chamada" data-rev>
-      <div class="chamada__sol" data-sol aria-hidden="true"></div>
-      <div>
-        <h2 id="final-titulo">Guarde seu lugar no sol.</h2>
-        <p>Fins de semana e feriados enchem rápido. Reserve antes e chegue com a mesa pronta.</p>
-      </div>
-      <a class="btn" href="reservar.html">Reservar mesa <i data-ico="seta"></i></a>
+  <section class="quote" aria-label="Convite">
+    <div class="wrap">
+      <p class="script rv">O mar está logo ali. A mesa, a gente guarda pra você.</p>
+      <p class="sub rv">Reservar leva um minuto e a conversa é direto com a barraca.</p>
+      <a class="btn btn--cream rv" href="reservar.html">Guardar meu lugar</a>
     </div>
   </section>
+
+  <section class="sect menu" id="cardapio" aria-labelledby="h-menu">
+    <div class="wrap">
+      <div class="head head--row rv">
+        <div class="head" style="margin:0">
+          <h2 id="h-menu">Cozinha e drinks</h2>
+          <p class="lead">Toque na foto para ver o que vai em cada prato e em cada drink.</p>
+        </div>
+        <div class="tabs" role="tablist" aria-label="Categorias do cardápio">
+          <button class="tab" role="tab" id="t-coz" aria-selected="true" aria-controls="p-coz" type="button">Cozinha</button>
+          <button class="tab" role="tab" id="t-dri" aria-selected="false" aria-controls="p-dri" type="button" tabindex="-1">Drinks</button>
+        </div>
+      </div>
+      <div class="dishes" id="p-coz" role="tabpanel" aria-labelledby="t-coz"></div>
+      <div class="dishes" id="p-dri" role="tabpanel" aria-labelledby="t-dri" hidden></div>
+      <div class="mcta rv">
+        <div class="mcta__t">
+          <h3>E tem muito mais no cardápio</h3>
+          <p><b id="mtotal">96</b> <span>opções, todas com preço.</span> <span id="mdica" hidden>Escolha uma parte e abra direto nela.</span></p>
+        </div>
+        <div class="mcta__act">
+          <a class="btn" href="cardapio.html">Ver cardápio online</a>
+          <a class="btn btn--line" href="cardapio.html#opcoes">Baixar cardápio</a>
+        </div>
+        <nav class="partes" id="mpartes" aria-label="Partes do cardápio" hidden></nav>
+      </div>
+      <p class="small menu__note">Valores e disponibilidade do dia: confirme com a barraca na hora da reserva.</p>
+    </div>
+  </section>
+
+  <section class="sect" id="fotos" aria-labelledby="h-fotos">
+    <div class="wrap">
+      <div class="head head--row rv">
+        <div class="head" style="margin:0">
+          <h2 id="h-fotos">Quem vem, volta</h2>
+          <p class="lead">Tirou uma foto bonita por aqui? Marque @cumbucobeachbrasil e apareça no nosso Instagram.</p>
+        </div>
+        <div class="gal__tools">
+          <a class="btn btn--sm btn--teal" href="https://www.instagram.com/cumbucobeachbrasil/" target="_blank" rel="noopener">Seguir @cumbucobeachbrasil</a>
+          <button class="btn btn--sm btn--line" type="button" id="gpause" aria-pressed="false">Pausar</button>
+        </div>
+      </div>
+    </div>
+    <div class="strip" id="strip"><div class="track" id="track"></div></div>
+  </section>
+
+  <section class="sect" id="chegar" aria-labelledby="h-chegar" style="padding-top:0">
+    <div class="wrap where__grid">
+      <div class="where__txt">
+        <h2 id="h-chegar" class="rv">Como chegar</h2>
+        <p class="addr rv">Av. Central, 49<br>Tabuba, Caucaia (CE)</p>
+        <p class="lead rv">Procure o letreiro <span data-nome>Cumbuco Beach</span> na entrada. Abrimos todos os dias, das 9h às 17h.</p>
+        <div class="where__act rv">
+          <a class="btn" href="https://www.google.com/maps/search/?api=1&query=Barraca+Cumbuco+Beach+Av.+Central+49+Tabuba+Caucaia+CE" target="_blank" rel="noopener">Traçar rota no Google Maps</a>
+          <a class="btn btn--line" href="https://wa.me/5585981777390" target="_blank" rel="noopener">Chamar no WhatsApp</a>
+        </div>
+      </div>
+      <a class="map rv" href="https://www.google.com/maps/search/?api=1&query=Barraca+Cumbuco+Beach+Av.+Central+49+Tabuba+Caucaia+CE" target="_blank" rel="noopener" aria-label="Abrir a localização da barraca no Google Maps: Av. Central, 49, Tabuba, Caucaia, Ceará">
+        <span class="map__plane" aria-hidden="true"><svg viewBox="0 0 1000 800" preserveAspectRatio="xMidYMid slice">
+          <rect width="1000" height="800" fill="#F2E0AE"/>
+          <g transform="translate(500 360) scale(.82) translate(-308 -235)">
+            <!-- desenhado a partir da posição real: mar a nordeste, praia em diagonal, ruas de Tabuba -->
+            <rect x="-400" y="-400" width="1900" height="1500" fill="#F2E0AE"/>
+            <path d="M600 300L900 330 1500 560V1100H430L520 480Z" fill="#CFDAAE"/>
+            <path d="M-40 60L120 150 60 330-120 250Z" fill="#CFDAAE"/>
+            <path d="M-300 -200L120 -60 330 5 450 60 600 140 760 215 912 280 1500 520" fill="none" stroke="#FBF1D4" stroke-width="170" stroke-linejoin="round"/>
+            <path d="M-300 -400H1600V560L912 280 760 215 600 140 450 60 330 5 120 -60 -300 -200Z" fill="#255E67"/>
+            <path d="M-300 -200L120 -60 330 5 450 60 600 140 760 215 912 280 1500 520" fill="none" stroke="#7FB3B5" stroke-width="34" stroke-linejoin="round"/>
+            <g stroke="#FBF1D4" stroke-width="3.5" stroke-linecap="round" fill="none" opacity=".7"><path class="wv" d="M520 20q22-12 44 0t44 0 44 0"/><path class="wv" d="M700 110q22-12 44 0t44 0"/><path class="wv" d="M380 -60q22-12 44 0t44 0 44 0"/><path class="wv" d="M820 30q22-12 44 0t44 0"/><path class="wv" d="M620 -70q22-12 44 0t44 0"/></g>
+            <g stroke="#FFFBF0" stroke-linecap="round" stroke-linejoin="round" fill="none">
+              <path d="M-200 200L0 300 150 375 300 480 430 560 620 690" stroke-width="20"/>
+              <path d="M255 418L300 330 345 250 380 195" stroke-width="16"/>
+              <path d="M185 180L170 330 185 400 160 600" stroke-width="12"/>
+              <path d="M640 300L560 430 480 600" stroke-width="12"/>
+              <path d="M-200 470L40 520 160 590" stroke-width="12"/>
+              <path d="M40 90L185 180" stroke-width="10"/>
+            </g>
+            <path d="M-200 200L0 300 150 375 300 480 430 560 620 690" fill="none" stroke="#DD5032" stroke-width="2.5" stroke-dasharray="12 12"/>
+            <g fill="#FBF1D4"><rect x="205" y="150" width="70" height="46" rx="8" transform="rotate(28 240 173)"/><rect x="360" y="262" width="96" height="62" rx="10" transform="rotate(-58 408 293)"/><rect x="455" y="300" width="110" height="60" rx="10" transform="rotate(-58 510 330)"/><rect x="330" y="420" width="120" height="56" rx="8" transform="rotate(32 390 448)"/><rect x="262" y="392" width="56" height="50" rx="8" transform="rotate(32 290 417)"/><rect x="20" y="230" width="60" height="46" rx="8"/><rect x="95" y="268" width="56" height="44" rx="8"/><rect x="78" y="380" width="64" height="52" rx="8"/><rect x="226" y="480" width="60" height="44" rx="8" transform="rotate(32 256 502)"/></g>
+            <g fill="#7FB3B5"><rect x="208" y="238" width="48" height="30" rx="6" transform="rotate(12 232 253)"/><ellipse cx="505" cy="372" rx="24" ry="16"/><ellipse cx="362" cy="368" rx="22" ry="13"/></g>
+            <g fill="#255E67"><circle cx="420" cy="215" r="9"/><circle cx="455" cy="232" r="9"/><circle cx="490" cy="250" r="9"/><circle cx="140" cy="120" r="9"/><circle cx="110" cy="150" r="9"/><circle cx="330" cy="172" r="8"/><circle cx="600" cy="470" r="9"/><circle cx="700" cy="400" r="9"/></g>
+            <rect x="268" y="212" width="74" height="50" rx="10" fill="#FFFBF0" transform="rotate(28 305 237)"/>
+            <g font-family="Fredoka,sans-serif" fill="#17434B" font-size="21" font-weight="600">
+              <text transform="translate(18 322) rotate(27)">Av. dos Coqueiros</text>
+              <text transform="translate(214 452) rotate(34)">Av. Central</text>
+              <text transform="translate(505 560) rotate(-62)" font-weight="500" font-size="19">R. Projetada</text>
+              <text transform="translate(372 92) rotate(24)" font-weight="500">Praia de Tabuba</text>
+            </g>
+          </g>
+          <circle class="ring" cx="500" cy="360" r="26" fill="none" stroke="#C4401F" stroke-width="5"/>
+          <circle cx="500" cy="360" r="11" fill="#C4401F"/>
+        </svg></span>
+        <span class="map__tip">Toque para abrir a rota</span>
+        <span class="map__dot" aria-hidden="true"></span>
+        <span class="map__pin" aria-hidden="true"><span><img src="img/logo.png" alt=""></span></span>
+        <span class="map__bar"><span><b data-nome>Cumbuco Beach</b><br>Av. Central, 49, Tabuba, Caucaia (CE)</span><u>Abrir no mapa</u></span>
+      </a>
+    </div>
+  </section>
+
+  <section class="final dark" id="final" aria-label="Convite final">
+    <svg class="wave" viewBox="0 0 2400 80" preserveAspectRatio="none" aria-hidden="true"><path d="M0 40q150-40 300 0t300 0 300 0 300 0 300 0 300 0 300 0 300 0V80H0z"/></svg>
+    <div class="wrap">
+      <div class="final__logo rv"><i class="ld__rays"></i><img src="img/logo.png" alt="Barraca Cumbuco Beach" width="420" height="325"></div>
+      <p class="script" id="vem">Vem pra cá!</p>
+      <p class="lead rv">O próximo dia bonito de praia pode ser o seu.</p>
+      <a class="btn btn--cream rv" href="reservar.html">Reservar minha mesa</a>
+    </div>
+  </section>
+
 </main>
 
-<footer id="rodape"></footer>
+<footer class="foot dark">
+  <div class="wrap">
+    <div class="foot__in">
+      <a class="nav__logo" href="#topo" aria-label="Voltar ao topo"><span class="badge" style="width:64px;height:64px"><img src="img/logo.png" alt="" width="420" height="325"></span></a>
+      <nav class="foot__links" aria-label="Rodapé">
+        <a href="reservar.html">Reservar</a>
+        <a href="https://wa.me/5585981777390" target="_blank" rel="noopener">WhatsApp (85) 98177-7390</a>
+        <a href="https://www.instagram.com/cumbucobeachbrasil/" target="_blank" rel="noopener">@cumbucobeachbrasil</a>
+        <a class="foot__adm" href="admin.html">Área do administrador</a>
+      </nav>
+    </div>
+    <p class="foot__legal">Barraca <span data-nome>Cumbuco Beach</span>. Av. Central, 49, Tabuba, Caucaia (CE).</p>
+  </div>
+</footer>
 
-<script src="js/config.js?v=20261026d"></script>
-<script src="js/storage.js?v=20261026d"></script>
-<script src="js/nuvem.js?v=20261026d"></script>
-<script src="js/layout.js?v=20261026d"></script>
+<div class="fab" id="fab"><a class="btn" href="reservar.html">Guardar minha mesa</a></div>
+
+<dialog class="lb" id="lb" aria-label="Foto ampliada">
+  <div class="lb__in">
+    <img id="lb-img" alt="">
+    <button class="x" type="button" aria-label="Fechar">×</button>
+    <button class="p" type="button" aria-label="Foto anterior">‹</button>
+    <button class="n" type="button" aria-label="Próxima foto">›</button>
+  </div>
+</dialog>
+
+<dialog class="dm" id="dm" aria-labelledby="dm-nome">
+  <div class="dm__in">
+    <div class="dm__img"><img id="dm-img" alt=""></div>
+    <div class="dm__t">
+      <h3 id="dm-nome"></h3>
+      <p class="price" id="dm-preco" hidden></p>
+      <div id="dm-comp"></div>
+      <a class="btn" id="dm-go" href="reservar.html">Reservar minha mesa</a>
+    </div>
+  </div>
+  <button class="dm__x" type="button" aria-label="Fechar">×</button>
+</dialog>
+
+<script src="js/i18n.js"></script>
+<script src="js/site.js"></script>
+<script src="js/dados.js"></script>
+<script src="js/fx.js"></script>
 <script>
-(function () {
-  var ICO = window.ICO, CB = window.CB;
-  var abas = document.getElementById('abas'), marca = abas.querySelector('.abas__marca');
-  var trilho = document.getElementById('trilho'), resumo = document.getElementById('abas-resumo');
-  var ambs, cats;
-  function carregar() { ambs = CB.getAmbientes(true); cats = CB.CATEGORIAS.filter(function (c) { return ambs.some(function (a) { return a.cat === c.id; }); }); }
-  carregar();
-  var esc = function (s) { var d = document.createElement('div'); d.textContent = s == null ? '' : s; return d.innerHTML; };
+(function(){
+var $=CB.$,$$=CB.$$,esc=CB.esc,reduce=CB.reduce,HORAS=CB.HORAS,T=CB.T;
 
-  cats.forEach(function (c, i) {
-    var b = document.createElement('button');
-    b.type = 'button'; b.className = 'aba'; b.setAttribute('role', 'tab'); b.id = 'aba-' + c.id;
-    b.setAttribute('aria-selected', i === 0 ? 'true' : 'false'); b.textContent = c.nome;
-    b.addEventListener('click', function () { mostrar(c.id, true); });
-    abas.appendChild(b);
-  });
-  abas.addEventListener('keydown', function (e) {
-    if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') return;
-    var bs = [].slice.call(abas.querySelectorAll('.aba')), i = bs.indexOf(document.activeElement);
-    if (i < 0) return; var n = bs[(i + (e.key === 'ArrowRight' ? 1 : bs.length - 1)) % bs.length]; n.focus(); n.click();
-  });
+/* topo: data padrão, aviso ao vivo, frase que muda */
+var P0=CB.partes(), qd=$('#q-data'); qd.min=P0.iso; qd.value=CB.defIso();
+function live(){
+  var t=CB.partes().t, rs;
+  if(t<540) rs=T('Abrimos hoje às 9h. Reservas até 14h30.');
+  else if(t<870) rs='<b>'+T('Reservas de hoje abertas:')+'</b> '+T('faltam')+' '+CB.dur(870-t)+' '+T('para o último horário.');
+  else rs=T('As reservas de hoje já encerraram.')+' <b>'+T('Guarde o seu lugar para amanhã.')+'</b>';
+  $('#live').innerHTML='<span>'+rs+'</span>';
+}
+live(); setInterval(live,30000);
+var u=CB.ultima();
+if(u&&u.nome){var w=document.createElement('div');w.className='welcome';w.innerHTML='<span>'+T('Que bom te ver de novo,')+' <b>'+esc(u.nome.split(' ')[0])+'</b>.</span> <a class="link" href="reservar.html?repetir=1">'+T('Repetir minha última reserva')+'</a>';$('#live').after(w)}
+var rotEl=$('#rot'), frases=['um coco gelado.','uma peixada de frente pro mar.','pé na areia.','música e boa companhia.','uma gelada com a turma.','camarão crocante e brisa.','uma caipirinha bem gelada.'].map(T), ri=0; rotEl.textContent=frases[0];
+/* cada frase tem um tamanho: a linha guarda a altura da maior, para o formulário logo abaixo não subir e descer a cada troca */
+var rotP=rotEl.parentNode, rotW=0;
+function rotAltura(){
+  if(innerWidth===rotW)return; rotW=innerWidth;
+  var t=rotEl.textContent, m=0; rotP.style.minHeight='';
+  frases.forEach(function(f){rotEl.textContent=f;m=Math.max(m,rotP.offsetHeight)});
+  rotEl.textContent=t; rotP.style.minHeight=m+'px';
+}
+rotAltura(); addEventListener('resize',rotAltura);
+if(document.fonts&&document.fonts.ready)document.fonts.ready.then(function(){rotW=0;rotAltura()});
+if(!reduce&&rotEl.animate){setInterval(function(){
+  ri=(ri+1)%frases.length;
+  var out=rotEl.animate([{opacity:1,transform:'none'},{opacity:0,transform:'translateY(-40%)'}],{duration:240,easing:'ease-in',fill:'forwards'});
+  out.onfinish=function(){rotEl.textContent=frases[ri];rotEl.animate([{opacity:0,transform:'translateY(40%)'},{opacity:1,transform:'none'}],{duration:520,easing:'cubic-bezier(.16,1,.3,1)',fill:'forwards'})};
+},3400)}
+var mos=$('#mosaic');
+if(!reduce&&matchMedia('(pointer:fine)').matches){$('.hero').addEventListener('pointermove',function(e){mos.style.setProperty('--mx',((e.clientX/innerWidth)-.5).toFixed(3));mos.style.setProperty('--my',((e.clientY/innerHeight)-.5).toFixed(3))})}
 
-  function moverMarca() {
-    var at = abas.querySelector('[aria-selected="true"]'); if (!at) return;
-    marca.style.width = at.offsetWidth + 'px';
-    marca.style.transform = 'translate(' + at.offsetLeft + 'px,' + (at.offsetTop - 5) + 'px)';
-  }
-  function mostrar(cat, animar) {
-    [].forEach.call(abas.querySelectorAll('.aba'), function (b) { b.setAttribute('aria-selected', b.id === 'aba-' + cat ? 'true' : 'false'); });
-    trilho.setAttribute('aria-labelledby', 'aba-' + cat);
-    var c = cats.filter(function (x) { return x.id === cat; })[0];
-    resumo.textContent = c ? c.resumo : '';
-    moverMarca();
-    trilho.innerHTML = ambs.filter(function (a) { return a.cat === cat; }).map(function (a) {
-      return '<a class="amb" href="reservar.html?local=' + encodeURIComponent(CB.slug(a.nome)) + '">' +
-        '<div class="amb__foto">' + (a.imagem ? '<img src="' + esc(a.imagem) + '" alt="' + esc(a.nome) + '" loading="lazy" width="900" height="1600">' : '') +
-        (a.capacidade ? '<span class="amb__cap">' + ICO.gente + 'até ' + a.capacidade + ' pessoas</span>' : '') + '</div>' +
-        '<div class="amb__txt"><h3>' + esc(a.nome) + '</h3><p>' + esc(a.descricao) + '</p><span class="amb__ir">Reservar aqui ' + ICO.seta + '</span></div></a>';
-    }).join('');
-    if (animar) { trilho.classList.remove('trocando'); void trilho.offsetWidth; trilho.classList.add('trocando'); }
-  }
-  if (cats.length) mostrar(cats[0].id, false);
-  /* quando os locais do banco chegarem, redesenha mantendo a aba */
-  if (window.CBNuvem) CBNuvem.publico.then(function (ok) {
-    if (!ok) return;
-    var at = abas.querySelector('[aria-selected="true"]');
-    carregar(); mostrar(at ? at.id.replace('aba-', '') : (cats[0] && cats[0].id), false);
+/* mapa: acompanha o mouse */
+var map=$('.map');
+if(!reduce&&matchMedia('(pointer:fine)').matches){
+  map.addEventListener('pointermove',function(e){var r=map.getBoundingClientRect();map.classList.add('live');map.style.setProperty('--rz',(((e.clientX-r.left)/r.width-.5)*-22).toFixed(1));map.style.setProperty('--rx',(((e.clientY-r.top)/r.height-.5)*-12).toFixed(1))});
+  map.addEventListener('pointerleave',function(){map.classList.remove('live')});
+}
+
+/* botão flutuante */
+var fab=$('#fab'), fin=$('#final');
+addEventListener('scroll',function(){var b=fin.getBoundingClientRect();fab.classList.toggle('on',scrollY>innerHeight*.7&&!(b.top<innerHeight*.9))},{passive:true});
+
+/* monte o seu dia */
+var COMER={peixe:{l:'Peixe',o:['Peixada','Peixe à delícia','Peixe frito com fritas']},camarao:{l:'Camarão',o:['Camarão crocante','Peixe com camarão']},carne:{l:'Carne',o:['Carne com farofa']},petiscos:{l:'Petiscos',o:['Porção de bolinhos','Camarão crocante']}};
+var BEBER={cerveja:{l:'Cerveja gelada',o:['Skol','Brahma','Budweiser','Petra','Original']},gin:{l:'Gin e drinks',o:['Gin tônica','Drink tropical']},caipirinha:{l:'Caipirinha',o:['Caipirinha de limão']},coco:{l:'Água de coco',o:['Água de coco gelada']}};
+var CENAS=[
+  {t:'De manhã, a praia é toda sua',p:'Chegue cedo, escolha o melhor lugar e comece o dia sem pressa.'},
+  {t:'Chegou a hora da gelada',p:'Bebida no ponto, petisco na mesa e a música esquentando o dia.'},
+  {t:'Almoço de frente pro mar',p:'Prato bonito, mar bonito e tempo de sobra para aproveitar.'},
+  {t:'A tarde pede um brinde',p:'Último horário de reserva às 14h30. Dá tempo de brindar e ficar até as 17h.'}
+];
+var rg=$('#hora'), tk=$$('#ticks span'), sim=$$('#stack img');
+function sel(n){return ($('input[name='+n+']:checked')||{}).value}
+function plano(){
+  var h=+rg.value, hs=HORAS[h], c=COMER[sel('comer')], b=BEBER[sel('beber')], ce=CENAS[h<=1?0:h===2?1:h<=4?2:3];
+  $('#hora-t').innerHTML=hs+'<small>'+T('chegando')+'</small>'; rg.setAttribute('aria-valuetext',hs);
+  tk.forEach(function(t,i){t.classList.toggle('on',i===h)});
+  $('#sc-t').textContent=T(ce.t); $('#sc-p').textContent=T(ce.p);
+  sim.forEach(function(im){im.classList.toggle('on',im.dataset.c===sel('comer'))});
+  $('#stack-cap').textContent=T(c.o[h%c.o.length])+' '+T('com')+' '+T(b.o[h%b.o.length]);
+  $('#picks').innerHTML='<span><b>'+T('Pra pedir quando chegar:')+'</b> '+c.o.map(T).join(', ')+'</span><span><b>'+T('Pra brindar:')+'</b> '+b.o.map(T).join(', ')+'</span>';
+  $('#plan-go').href='reservar.html?hor='+encodeURIComponent(hs);
+}
+rg.addEventListener('input',plano); $$('.plan input[type=radio]').forEach(function(r){r.addEventListener('change',plano)}); plano();
+
+/* ampliar fotos */
+var lb=$('#lb'), lbi=$('#lb-img'), cur=0, list=[];
+function open(i){cur=(i+list.length)%list.length;lbi.src=list[cur].src;lbi.alt=list[cur].alt||'';lbi.style.animation='none';void lbi.offsetWidth;lbi.style.animation=''}
+function show(arr,i){list=arr;open(i);if(!lb.open)lb.showModal()}
+$('.lb .x').addEventListener('click',function(){lb.close()});
+$('.lb .p').addEventListener('click',function(){open(cur-1)});
+$('.lb .n').addEventListener('click',function(){open(cur+1)});
+lb.addEventListener('click',function(e){if(e.target===lb||e.target.classList.contains('lb__in'))lb.close()});
+lb.addEventListener('keydown',function(e){if(e.key==='ArrowLeft')open(cur-1);if(e.key==='ArrowRight')open(cur+1)});
+var dm=$('#dm');
+$('.dm__x').addEventListener('click',function(){dm.close()});
+dm.addEventListener('click',function(e){if(e.target===dm)dm.close()});
+
+/* abas do cardápio */
+var tabs=$$('.tab');
+function showTab(t){tabs.forEach(function(b){var on=b===t;b.setAttribute('aria-selected',on);b.tabIndex=on?0:-1;var p=$('#'+b.getAttribute('aria-controls'));p.hidden=!on;if(on){p.classList.remove('swap');void p.offsetWidth;p.classList.add('swap')}})}
+tabs.forEach(function(t,i){t.addEventListener('click',function(){showTab(t)});t.addEventListener('keydown',function(e){if(e.key==='ArrowRight'||e.key==='ArrowLeft'){var n=tabs[(i+1)%tabs.length];showTab(n);n.focus()}})});
+
+/* galeria que corre */
+var strip=$('#strip'), track=$('#track'), gp=$('#gpause');
+gp.addEventListener('click',function(){var p=strip.classList.toggle('paused');gp.setAttribute('aria-pressed',p);gp.textContent=T(p?'Tocar':'Pausar')});
+if(reduce)gp.hidden=true;
+/* monta a faixa. doInstagram: fotos guardadas pelo robô; se uma falhar, o quadrinho sai, e se todas falharem chama semFotos */
+function faixaFotos(items,doInstagram,semFotos){
+  track.innerHTML='';
+  var fotos=items.map(function(x,k){return {src:x.src,alt:x.alt||('Foto '+(k+1)+(doInstagram?' do Instagram da barraca':' da barraca'))}});
+  var mk=function(it,i,clone){
+    var el=document.createElement('button'); el.className='tile'; el.type='button'; el.setAttribute('data-k',i);
+    el.setAttribute('aria-label','Ampliar foto '+(i+1));
+    el.addEventListener('click',function(){var k=fotos.map(function(f){return f.src}).indexOf(it.src);if(k>=0)show(fotos,k)});
+    if(clone){el.setAttribute('aria-hidden','true');el.tabIndex=-1}
+    var im=new Image();
+    if(doInstagram){
+      im.setAttribute('data-sem-reserva','');
+      im.onerror=function(){
+        [].slice.call(track.querySelectorAll('.tile[data-k="'+i+'"]')).forEach(function(t){t.remove()});
+        fotos=fotos.filter(function(f){return f.src!==it.src});
+        if(!fotos.length&&semFotos)semFotos();
+      };
+    }
+    im.alt='';im.loading='lazy';im.decoding='async';im.src=it.src;el.appendChild(im);track.appendChild(el);
+  };
+  items.forEach(function(it,i){mk(it,i,false)});
+  var corre=!reduce&&items.length>3;
+  if(corre)items.forEach(function(it,i){mk(it,i,true)});
+  track.style.animation=corre?'':'none';
+  track.style.animationDuration=corre?Math.max(24,Math.round(items.length*5.7))+'s':'';
+}
+/* Instagram automático (opcional): fotos que o robô do GitHub guarda dentro do próprio site, em insta.json e img/insta.
+   Enquanto ele não estiver ligado, essa lista vem vazia e a faixa fica com as fotos do site. */
+function fotosInstagram(){
+  return fetch('insta.json',{cache:'no-cache'}).then(function(r){if(!r.ok)throw new Error('sem lista');return r.json()}).then(function(j){
+    var i=(j&&j.fotos||[]).filter(function(f){return f&&typeof f.arquivo==='string'&&/^img\/insta\/[A-Za-z0-9_-]+\.(webp|jpg|png)$/.test(f.arquivo)})
+      .map(function(f){return {src:f.arquivo,alt:String(f.legenda||'')}});
+    if(!i.length)throw new Error('vazia'); return i;
   });
-  window.addEventListener('resize', moverMarca);
-  if (document.fonts) document.fonts.ready.then(moverMarca);
+}
+
+CB.load().then(function(cfg){
+  /* topo */
+  cfg.hero.slice(0,3).forEach(function(s,i){var im=$('#h'+i);if(im&&s)im.src=s});
+  /* faixa que passa */
+  var ws=cfg.faixa.slice(); while(ws.length&&ws.length<14)ws=ws.concat(cfg.faixa);
+  var ul='<ul>'+ws.map(function(w){return '<li>'+esc(w)+'</li>'}).join('')+'</ul>';
+  $('#marq').innerHTML=ul+ul.replace('<ul>','<ul aria-hidden="true">');
+  var ul2='<ul>'+ws.slice().reverse().map(function(w){return '<li>'+esc(w)+'</li>'}).join('')+'</ul>'; $('#marq2').innerHTML=ul2+ul2;
+  /* ambientes */
+  var sp=$('#spaces');
+  cfg.tipos.forEach(function(t,i){
+    var a=document.createElement('article'); a.className='card rv'; a.style.setProperty('--d',(i*90)+'ms');
+    a.innerHTML='<div class="card__img"></div><div class="card__body"><h3>'+esc(T(t.titulo))+'</h3><p class="small">'+esc(T(t.id))+' 1 '+T('a')+' '+esc(T(t.id))+' '+t.qtd+'</p><p>'+esc(T(t.desc))+'</p><a class="btn btn--teal btn--sm" href="reservar.html?amb='+encodeURIComponent(t.id)+'">'+T('Reservar '+(t.id==='Área'?'uma área':t.id==='Tenda'?'uma tenda':'um salão'))+'</a></div>';
+    CB.slider(a.firstChild,t.fotos,'Fotos: '+t.titulo); sp.appendChild(a);
+  });
+  /* cardápio */
+  [['coz','#p-coz'],['dri','#p-dri']].forEach(function(g){
+    var host=$(g[1]);
+    cfg.cardapio[g[0]].forEach(function(d,i){
+      var parts=CB.comp(d.comp).map(T), nome=T(d.nome), a=document.createElement('article'); a.className='card dish'; a.style.setProperty('--i',i);
+      a.innerHTML='<button class="card__img" type="button" aria-label="Ver o que vai em: '+esc(d.nome)+'"><img src="'+esc(d.foto||CB.SEMFOTO)+'" alt="'+esc(d.nome)+'" loading="lazy"></button><div class="dish__body"><h3>'+esc(nome)+'</h3>'+(d.preco?'<p class="price">'+esc(d.preco)+'</p>':'')+'<p>'+(parts.length?esc(parts.slice(0,4).join(', '))+(parts.length>4?' '+T('e mais'):''):'')+'</p><span class="small">'+T('Toque na foto para ver')+'</span></div>';
+      a.firstChild.addEventListener('click',function(){
+        $('#dm-img').src=d.foto||CB.SEMFOTO; $('#dm-img').alt=d.nome; $('#dm-nome').textContent=nome; $('#dm-preco').textContent=d.preco||''; $('#dm-preco').hidden=!d.preco;
+        $('#dm-comp').innerHTML=parts.length?'<p class="dm__lab">'+T('O que vai')+'</p><ul class="dm__list">'+parts.map(function(p){return '<li>'+esc(p)+'</li>'}).join('')+'</ul>':'';
+            dm.showModal();
+      });
+      host.appendChild(a);
+    });
+  });
+  /* aviso do dia e agenda */
+  if(cfg.aviso.on&&cfg.aviso.texto){var av=$('#aviso');av.textContent=cfg.aviso.texto;av.hidden=false}
+  var hoje=CB.partes().iso, evs=(cfg.eventos||[]).filter(function(e){return e.titulo&&e.data&&e.data>=hoje}).sort(function(a,b){return a.data<b.data?-1:1});
+  if(evs.length){
+    $('#agenda').hidden=false;
+    evs.forEach(function(e,i){
+      var dt=new Date(e.data+'T12:00:00'), a=document.createElement('article'); a.className='ev rv'; a.style.setProperty('--d',(i*90)+'ms');
+      a.innerHTML=(e.foto?'<div class="ev__img"><img src="'+esc(e.foto)+'" alt="" loading="lazy"></div>':'')+'<div class="ev__in"><div class="ev__date" data-noi18n><b>'+dt.getDate()+'</b><span>'+esc(dt.toLocaleDateString(CB.loc,{month:'short'}).replace('.',''))+'</span></div><div class="ev__t"><p class="small" data-noi18n>'+esc(dt.toLocaleDateString(CB.loc,{weekday:'long'}))+'</p><h3>'+esc(e.titulo)+'</h3>'+(e.desc?'<p>'+esc(e.desc)+'</p>':'')+'<a class="btn btn--sm btn--teal" href="reservar.html?data='+e.data+'">'+T('Reservar para esse dia')+'</a></div></div>';
+      $('#evs').appendChild(a);
+    });
+  }
+  /* faixa "Quem vem, volta": fotos do site; com o Instagram automático ligado, entram as publicações mais recentes */
+  var doSite=cfg.galeria.map(function(s){return {src:s}});
+  faixaFotos(doSite);
+  if(cfg.insta.on)fotosInstagram().then(function(itens){faixaFotos(itens,true,function(){faixaFotos(doSite)})}).catch(function(){});
+  /* chamada do cardápio: as partes do cardápio viram atalhos, e cada uma abre o cardápio direto nela.
+     As partes e a contagem vêm do próprio cardápio (js/dados.js), então acompanham qualquer mudança nele. */
+  (function(){
+    var C=window.CARDAPIO, box=$('#mpartes'), dica=$('#mdica'), total=0, vez=0;
+    /* nomes curtos, os mesmos da página do cardápio. \u00A0 mantém "do mar" e "600 ml" juntos; \u00AD só aparece se a palavra precisar quebrar */
+    var N={pt:{entradas:'Entradas',peixes:'Peixes',frutos:'Frutos do\u00A0mar',carnes:'Carnes',kids:'Kids',guarnicoes:'Guarni\u00ADções',bebidas:'Bebidas',drinks:'Drinks',longneck:'Long neck',cervejas:'Cervejas 600\u00A0ml',whiskies:'Whiskies'},
+           en:{entradas:'Starters',peixes:'Fish',frutos:'Seafood',carnes:'Meat',kids:'Kids',guarnicoes:'Sides',bebidas:'Drinks',drinks:'Cocktails',longneck:'Long neck',cervejas:'Beers 600\u00A0ml',whiskies:'Whiskies'},
+           es:{entradas:'Entradas',peixes:'Pescados',frutos:'Mariscos',carnes:'Carnes',kids:'Kids',guarnicoes:'Guarni\u00ADciones',bebidas:'Bebidas',drinks:'Tragos',longneck:'Long neck',cervejas:'Cervezas 600\u00A0ml',whiskies:'Whiskies'}};
+    if(!C||!C.cats||!C.cats.length||!box)return;
+    C.cats.forEach(function(c,i){
+      total+=(c.itens||[]).length;
+      var a=document.createElement('a'), im=new Image(), s=document.createElement('span');
+      a.className='parte'; a.href='cardapio.html#'+encodeURIComponent(c.id); a.style.setProperty('--i',i);
+      im.alt=''; im.decoding='async'; im.setAttribute('data-sem-reserva',''); im.setAttribute('data-src','img/ic-'+c.id+'.png'); im.onerror=function(){im.remove()};
+      s.textContent=(N[CB.lang]||N.pt)[c.id]||c.nome;
+      a.appendChild(im); a.appendChild(s); box.appendChild(a);
+    });
+    box.hidden=false; if(dica)dica.hidden=false;
+    if(total)$('#mtotal').textContent=total;
+    /* os desenhos só são buscados quando a chamada está chegando na tela */
+    function desenhos(){[].forEach.call(box.querySelectorAll('img[data-src]'),function(im){im.src=im.getAttribute('data-src');im.removeAttribute('data-src')})}
+    if('IntersectionObserver' in window){var io=new IntersectionObserver(function(es){if(es.some(function(e){return e.isIntersecting})){io.disconnect();desenhos()}},{rootMargin:'900px 0px'});io.observe(box)}
+    else desenhos();
+    /* no celular a fileira rola de lado: a borda esmaece só do lado em que ainda há partes para ver */
+    function bordas(){vez=0;var sobra=box.scrollWidth-box.clientWidth, x=box.scrollLeft;box.style.setProperty('--fe',sobra>1&&x>2?'32px':'0px');box.style.setProperty('--fd',sobra>1&&x<sobra-2?'44px':'0px')}
+    box.addEventListener('scroll',function(){if(!vez)vez=requestAnimationFrame(bordas)},{passive:true});
+    window.addEventListener('resize',bordas); bordas();
+  })();
+  CB.chrome(cfg);
+  if(window.FX)FX.init(cfg);
+});
 })();
 </script>
+<script src="js/caranguejo.js"></script>
 </body>
 </html>

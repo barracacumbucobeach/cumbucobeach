@@ -1,0 +1,61 @@
+# Robô do Instagram (opcional): de 6 em 6 horas busca as publicações mais recentes da barraca direto
+# no Instagram e guarda as fotos dentro do site (pasta img/insta e arquivo insta.json).
+# Só faz alguma coisa se existir no repositório o segredo IG_TOKEN (a chave gerada no painel da Meta).
+# Caminho: Settings > Secrets and variables > Actions > New repository secret.
+# Sem o segredo, a faixa do site segue com as fotos do próprio site. O passo a passo está na página
+# de configurações do site (admin.html), aba "Fotos e Instagram".
+name: Fotos do Instagram
+
+on:
+  schedule:
+    - cron: '17 */6 * * *'
+  workflow_dispatch:
+  push:
+    paths:
+      - 'insta.json'
+      - 'tools/instagram.mjs'
+      - '.github/workflows/instagram.yml'
+
+permissions:
+  contents: write
+  pages: write
+
+concurrency:
+  group: instagram
+  cancel-in-progress: false
+
+jobs:
+  atualizar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - name: Baixar o site
+        run: git clone --depth 1 --branch "$GITHUB_REF_NAME" "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" .
+
+      - name: Buscar as fotos mais recentes
+        env:
+          IG_TOKEN: ${{ secrets.IG_TOKEN }}
+        run: node tools/instagram.mjs
+
+      - name: Guardar as fotos no site
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A insta.json
+          for caminho in img/insta tools/instagram.cofre; do
+            if [ -e "$caminho" ] || git ls-files --error-unmatch "$caminho" > /dev/null 2>&1; then git add -A "$caminho"; fi
+          done
+          if git diff --cached --quiet; then
+            echo "Nada novo no Instagram."
+            exit 0
+          fi
+          git commit -m "Instagram: fotos atualizadas"
+          git push || { git pull --rebase && git push; }
+          # pede a publicação do site: o envio feito pelo robô pode não disparar a publicação sozinho
+          curl -fsS -X POST \
+            -H "Authorization: Bearer ${GH_TOKEN}" \
+            -H "Accept: application/vnd.github+json" \
+            "https://api.github.com/repos/${GITHUB_REPOSITORY}/pages/builds" > /dev/null \
+            || echo "::warning::Não consegui pedir a publicação do site. As fotos novas entram no próximo envio ao repositório."
