@@ -34,7 +34,7 @@ html.cb-tranca main.adm{display:none}
     <h1>Área do administrador</h1>
     <p class="lead">Entre com o e-mail e a senha da equipe para ver as reservas, os contatos e as configurações do site.</p>
     <form id="p-form" novalidate>
-      <div class="field"><label for="p-email">E-mail</label><input id="p-email" type="email" autocomplete="username" required></div>
+      <div class="field"><label for="p-email">E-mail ou nome de usuário</label><input id="p-email" type="text" autocomplete="username" autocapitalize="none" spellcheck="false" required></div>
       <div class="field"><label for="p-senha">Senha</label><input id="p-senha" type="password" autocomplete="current-password" required></div>
       <button class="btn" type="submit">Entrar</button>
       <p id="p-msg" role="status" aria-live="polite"></p>
@@ -190,9 +190,9 @@ html.cb-tranca main.adm{display:none}
       </div>
       <div class="box" id="us-novo" hidden>
         <h2>Dar acesso a outra pessoa</h2>
-        <p class="small">Escreva o e-mail da pessoa e crie uma senha com pelo menos 8 caracteres. Depois passe os dois para ela: é com eles que ela entra em "Área do administrador", no rodapé do site.</p>
+        <p class="small">Escolha como a pessoa vai entrar: com o <b>e-mail</b> dela ou com um <b>nome de usuário</b> (por exemplo: gerente, caixa, maria). Crie uma senha com pelo menos 8 caracteres e passe os dois para ela: é com eles que ela entra em "Área do administrador", no rodapé do site.</p>
         <form class="us__form" id="us-form" novalidate>
-          <div class="field"><label for="us-email">E-mail da pessoa</label><input id="us-email" type="email" autocomplete="off" maxlength="120"></div>
+          <div class="field"><label for="us-email">E-mail ou nome de usuário</label><input id="us-email" type="text" autocomplete="off" autocapitalize="none" spellcheck="false" maxlength="120"></div>
           <div class="field"><label for="us-senha">Senha para ela</label><input id="us-senha" type="text" autocomplete="off" maxlength="72" spellcheck="false"></div>
           <button class="btn btn--sm btn--teal" type="submit">Criar usuário</button>
         </form>
@@ -393,10 +393,10 @@ function listar(){
   var st=$('#us-estado'); st.textContent='Carregando os usuários…';
   chamar({acao:'listar'}).then(function(j){
     carregado=true; eu=j.eu||''; $('#us-ativar').hidden=true; $('#us-novo').hidden=false;
-    var l=(j.usuarios||[]).slice().sort(function(a,b){return String(a.email).localeCompare(String(b.email))});
+    var l=(j.usuarios||[]).slice().sort(function(a,b){return String(a.nome||a.email).localeCompare(String(b.nome||b.email))});
     st.textContent=l.length+(l.length===1?' pessoa tem acesso.':' pessoas têm acesso.');
     $('#us-list').innerHTML=l.map(function(u){
-      return '<li data-id="'+esc(u.id)+'"><div><b>'+esc(u.email)+(u.id===eu?' (você)':'')+'</b><span>Criado em '+esc(quando(u.criado))+(u.ultimo?' · último acesso em '+esc(quando(u.ultimo)):' · ainda não entrou')+'</span></div>'+
+      return '<li data-id="'+esc(u.id)+'"><div><b>'+esc(u.nome||u.email)+(u.id===eu?' (você)':'')+'</b><span>'+(u.nome?'Entra com nome de usuário':'Entra com e-mail')+' · criado em '+esc(quando(u.criado))+(u.ultimo?' · último acesso em '+esc(quando(u.ultimo)):' · ainda não entrou')+'</span></div>'+
         (u.id===eu?'':'<button type="button" class="btn btn--sm btn--line" data-tirar>Tirar acesso</button>')+'</li>'}).join('');
   },function(e){
     $('#us-list').innerHTML='';
@@ -408,10 +408,10 @@ document.addEventListener('cb-usuarios',function(){if(!carregado)listar()});
 $('#us-conferir').addEventListener('click',listar);
 $('#us-form').addEventListener('submit',function(e){
   e.preventDefault(); var m=$('#us-msg'), em=$('#us-email').value.trim(), se=$('#us-senha').value; m.dataset.s='error';
-  if(!/^[^@\s]+@[^@\s]+\.[a-z]{2,}$/i.test(em)){m.textContent='Confira o e-mail.';$('#us-email').focus();return}
+  if(em.indexOf('@')>=0?!/^[^@\s]+@[^@\s]+\.[a-z]{2,}$/i.test(em):em.length<3){m.textContent='Escreva um e-mail válido ou um nome com pelo menos 3 letras.';$('#us-email').focus();return}
   if(se.length<8){m.textContent='A senha precisa ter pelo menos 8 caracteres.';$('#us-senha').focus();return}
   m.dataset.s=''; m.textContent='Criando…'; var bt=e.target.querySelector('button'); bt.disabled=true;
-  chamar({acao:'criar',email:em,senha:se}).then(function(){bt.disabled=false;m.textContent='Usuário criado. Passe o e-mail e a senha para a pessoa.';$('#us-email').value='';$('#us-senha').value='';listar()},
+  chamar({acao:'criar',login:em,senha:se}).then(function(){bt.disabled=false;m.textContent='Usuário criado. Passe o '+(em.indexOf('@')>=0?'e-mail':'nome de usuário')+' e a senha para a pessoa.';$('#us-email').value='';$('#us-senha').value='';listar()},
     function(er){bt.disabled=false;m.dataset.s='error';m.textContent=er.falta?'O cadastro ainda não está ligado no Supabase.':'Não consegui criar. '+er.message});
 });
 $('#us-list').addEventListener('click',function(e){
@@ -444,7 +444,10 @@ function fechar(msg){
   $('#porta-area').hidden=false;$('#p-sair').hidden=true;$('#p-msg').dataset.s=msg?'error':'';$('#p-msg').textContent=msg||'';
 }
 function conferir(){
-  var s=sessao(); if(!s||!s.a){fechar('');return}
+  var s=sessao(); if(!s||!s.a){fechar('');
+    /* primeiro acesso (nenhum usuário criado ainda): é feito na página de reservas */
+    fetch(U+'/functions/v1/equipe',{method:'POST',headers:{apikey:C,'Content-Type':'application/json'},body:JSON.stringify({acao:'estado'})}).then(function(r){return r.json()}).then(function(j){if(j&&j.vazio)location.replace('reservas.html')}).catch(function(){});
+    return}
   var t=Date.now()<s.x?Promise.resolve(s.a):pedir('/auth/v1/token?grant_type=refresh_token',{metodo:'POST',corpo:{refresh_token:s.r}}).then(function(j){return guardar(j).a});
   t.then(function(a){return pedir('/auth/v1/user',{token:a})}).then(abrir,function(e){
     if(e&&e.status)fechar('A sessão terminou. Entre de novo.'); /* o banco recusou a sessão */
@@ -453,13 +456,13 @@ function conferir(){
 }
 $('#p-form').addEventListener('submit',function(e){
   e.preventDefault(); var m=$('#p-msg'), em=$('#p-email').value.trim(), se=$('#p-senha').value;
-  m.dataset.s=''; if(!em||!se){m.dataset.s='error';m.textContent='Escreva o e-mail e a senha.';return}
+  m.dataset.s=''; if(!em||!se){m.dataset.s='error';m.textContent='Escreva o e-mail ou nome de usuário e a senha.';return}
   m.textContent='Entrando…';
-  pedir('/auth/v1/token?grant_type=password',{metodo:'POST',corpo:{email:em,password:se}}).then(function(j){
+  pedir('/auth/v1/token?grant_type=password',{metodo:'POST',corpo:{email:CB.loginEmail(em),password:se}}).then(function(j){
     guardar(j);$('#p-senha').value='';m.textContent='';abrir();
   },function(er){
     m.dataset.s='error';
-    m.textContent=/invalid login|invalid_grant/i.test(er.message)?'E-mail ou senha incorretos.':
+    m.textContent=/invalid login|invalid_grant/i.test(er.message)?'Usuário ou senha incorretos.':
       er.status?'O Supabase respondeu: '+er.message:'Não consegui falar com o banco. Confira a internet ou se o Supabase está em pausa.';
   });
 });

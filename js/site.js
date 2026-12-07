@@ -77,7 +77,13 @@ var NUVEM={
    (a mesma que o site anterior usava). Quem vê a lista é a equipe, com login, em reservas.html.
    A chave abaixo é a "publishable key", pública por natureza. NUNCA coloque aqui a "secret key".
    Para desligar a gravação, deixe url vazio (''). O WhatsApp funciona do mesmo jeito. */
-var BANCO={url:'https://czctzdqipmowgckicwhj.supabase.co',chave:'sb_publishable_QKab9NHWrJJHcB1HL4sHBA_TmnIPSzX'};
+var BANCO={url:'https://zmxlpbkxfnfrrtruzbqj.supabase.co',chave:'sb_publishable_OfUJ3JZiUtz_8_smlPHs5w_0nwSlyOc'};
+/* o login da equipe pode ser um e-mail ou um nome de usuário; o nome vira um e-mail interno (igual à função "equipe" do Supabase) */
+function loginEmail(v){
+  var s=String(v||'').trim().toLowerCase(); if(s.indexOf('@')>=0)return s;
+  s=(s.normalize?s.normalize('NFD'):s).replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]+/g,'.').replace(/^\.+|\.+$/g,'');
+  return s?s+'@equipe.cumbucobeach.com.br':'';
+}
 function codigoReserva(){
   var d=new Date(),z=function(n){return (n<10?'0':'')+n},abc='ABCDEFGHJKLMNPQRSTUVWXYZ23456789',s='',i;
   for(i=0;i<4;i++)s+=abc.charAt(Math.floor(Math.random()*abc.length));
@@ -296,5 +302,5 @@ function reveal(){
 }
 function ultima(){try{return JSON.parse(localStorage.getItem('cb_ultima_reserva')||'null')}catch(e){return null}}
 
-return {banco:BANCO,tokenPainel:tokenPainel,WA:WA,SEMFOTO:SEMFOTO,DEF:DEF,HORAS:HORAS,MIN:MIN,load:load,save:save,reset:reset,merge:merge,nuvem:NUVEM,registrar:registrar,origem:function(){return estado},clone:clone,$:$,$$:$$,esc:esc,reduce:reduce,partes:partes,amanha:amanha,dur:dur,br:br,defIso:defIso,comp:comp,fotosDe:fotosDe,slider:slider,chrome:chrome,T:T,walk:walk,lang:LG,loc:LOC,lugar:lugar,reveal:reveal,ultima:ultima};
+return {banco:BANCO,tokenPainel:tokenPainel,loginEmail:loginEmail,WA:WA,SEMFOTO:SEMFOTO,DEF:DEF,HORAS:HORAS,MIN:MIN,load:load,save:save,reset:reset,merge:merge,nuvem:NUVEM,registrar:registrar,origem:function(){return estado},clone:clone,$:$,$$:$$,esc:esc,reduce:reduce,partes:partes,amanha:amanha,dur:dur,br:br,defIso:defIso,comp:comp,fotosDe:fotosDe,slider:slider,chrome:chrome,T:T,walk:walk,lang:LG,loc:LOC,lugar:lugar,reveal:reveal,ultima:ultima};
 })();

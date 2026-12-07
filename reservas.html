@@ -28,10 +28,18 @@
       <h1>Área do administrador</h1>
       <p class="lead">Entre com o e-mail e a senha da equipe para ver as reservas, os contatos e as configurações do site.</p>
       <form class="rs__login" id="f-login" novalidate>
-        <div class="field"><label for="l-email">E-mail</label><input id="l-email" type="email" autocomplete="username" required></div>
+        <div class="field"><label for="l-email">E-mail ou nome de usuário</label><input id="l-email" type="text" autocomplete="username" autocapitalize="none" spellcheck="false" required></div>
         <div class="field"><label for="l-senha">Senha</label><input id="l-senha" type="password" autocomplete="current-password" required></div>
         <button class="btn" type="submit">Entrar</button>
         <p class="rs__msg" id="l-msg" role="status" aria-live="polite"></p>
+      </form>
+      <form class="rs__login" id="f-primeiro" novalidate hidden>
+        <p><b>Primeiro acesso.</b> Ainda não existe nenhum usuário. Crie agora o seu: ele será o administrador e depois poderá criar os outros.</p>
+        <div class="field"><label for="n-login">E-mail ou nome de usuário</label><input id="n-login" type="text" autocomplete="username" autocapitalize="none" spellcheck="false" maxlength="120" required></div>
+        <div class="field"><label for="n-senha">Senha (pelo menos 8 caracteres)</label><input id="n-senha" type="password" autocomplete="new-password" maxlength="72" required></div>
+        <div class="field"><label for="n-senha2">Repita a senha</label><input id="n-senha2" type="password" autocomplete="new-password" maxlength="72" required></div>
+        <button class="btn" type="submit">Criar meu acesso</button>
+        <p class="rs__msg" id="n-msg" role="status" aria-live="polite"></p>
       </form>
     </section>
 
@@ -323,19 +331,39 @@ $('#csv').addEventListener('click',function(){
 });
 $('#f-login').addEventListener('submit',function(e){
   e.preventDefault(); var m=$('#l-msg'), em=$('#l-email').value.trim(), se=$('#l-senha').value;
-  m.dataset.s=''; if(!em||!se){m.dataset.s='error';m.textContent='Escreva o e-mail e a senha.';return}
+  m.dataset.s=''; if(!em||!se){m.dataset.s='error';m.textContent='Escreva o e-mail ou nome de usuário e a senha.';return}
   m.textContent='Entrando…';
-  pedir('/auth/v1/token?grant_type=password',{metodo:'POST',corpo:{email:em,password:se}}).then(function(j){
+  pedir('/auth/v1/token?grant_type=password',{metodo:'POST',corpo:{email:CB.loginEmail(em),password:se}}).then(function(j){
     guardar(j); $('#l-senha').value=''; m.textContent=''; mostrar(true);
   },function(er){
     m.dataset.s='error';
-    m.textContent=/invalid login|invalid_grant/i.test(er.message)?'E-mail ou senha incorretos.':
+    m.textContent=/invalid login|invalid_grant/i.test(er.message)?'Usuário ou senha incorretos.':
       er.status?'O Supabase respondeu: '+er.message:'Não consegui falar com o banco. Confira a internet ou se o Supabase está em pausa.';
   });
 });
 
+/* primeiro acesso: com a equipe ainda vazia, o próprio site cria o primeiro usuário */
+function equipe(corpo){
+  return fetch(URL0+'/functions/v1/equipe',{method:'POST',headers:{apikey:CHAVE,'Content-Type':'application/json'},body:JSON.stringify(corpo)}).then(function(r){
+    return r.json().catch(function(){return {}}).then(function(j){if(!r.ok)throw new Error(j.erro||('erro '+r.status));return j})});
+}
+function conferirPrimeiro(){
+  equipe({acao:'estado'}).then(function(j){var v=!!j.vazio;$('#f-primeiro').hidden=!v;$('#f-login').hidden=v},function(){});
+}
+$('#f-primeiro').addEventListener('submit',function(e){
+  e.preventDefault(); var m=$('#n-msg'), lo=$('#n-login').value.trim(), se=$('#n-senha').value; m.dataset.s='error';
+  if(lo.indexOf('@')>=0?!/^[^@\s]+@[^@\s]+\.[a-z]{2,}$/i.test(lo):lo.length<3){m.textContent='Escreva um e-mail válido ou um nome com pelo menos 3 letras.';$('#n-login').focus();return}
+  if(se.length<8){m.textContent='A senha precisa ter pelo menos 8 caracteres.';$('#n-senha').focus();return}
+  if(se!==$('#n-senha2').value){m.textContent='As duas senhas estão diferentes.';$('#n-senha2').focus();return}
+  m.dataset.s=''; m.textContent='Criando o seu acesso…'; var bt=e.target.querySelector('button'); bt.disabled=true;
+  equipe({acao:'primeiro',login:lo,senha:se}).then(function(){
+    return pedir('/auth/v1/token?grant_type=password',{metodo:'POST',corpo:{email:CB.loginEmail(lo),password:se}});
+  }).then(function(j){bt.disabled=false;guardar(j);$('#n-senha').value='';$('#n-senha2').value='';m.textContent='';$('#f-primeiro').hidden=true;$('#f-login').hidden=false;mostrar(true)},
+          function(er){bt.disabled=false;m.dataset.s='error';m.textContent='Não consegui criar. '+er.message;conferirPrimeiro()});
+});
+
 if(!URL0||!CHAVE){$('#v-login').hidden=false;$('#l-msg').dataset.s='error';$('#l-msg').textContent='O banco está desligado em js/site.js (bloco BANCO).';$('#f-login').querySelector('button').disabled=true}
-else mostrar(!!sessao());
+else{mostrar(!!sessao()); if(!sessao())conferirPrimeiro()}
 })();
 </script>
 </body>

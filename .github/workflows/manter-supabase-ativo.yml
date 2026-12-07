@@ -9,13 +9,13 @@ jobs:
   acordar:
     runs-on: ubuntu-latest
     env:
-      SUPABASE_URL: https://czctzdqipmowgckicwhj.supabase.co
-      SUPABASE_CHAVE: sb_publishable_QKab9NHWrJJHcB1HL4sHBA_TmnIPSzX
+      SUPABASE_URL: https://zmxlpbkxfnfrrtruzbqj.supabase.co
+      SUPABASE_CHAVE: sb_publishable_OfUJ3JZiUtz_8_smlPHs5w_0nwSlyOc
     steps:
       - name: Consultar o banco
         run: |
           code=$(curl -s -o resposta.txt -w '%{http_code}' \
-            "$SUPABASE_URL/rest/v1/ambientes?select=id&limit=1" \
+            "$SUPABASE_URL/rest/v1/configuracoes?select=id&limit=1" \
             -H "apikey: $SUPABASE_CHAVE" -H "Authorization: Bearer $SUPABASE_CHAVE")
           echo "Resposta do banco: HTTP $code"
           cat resposta.txt; echo

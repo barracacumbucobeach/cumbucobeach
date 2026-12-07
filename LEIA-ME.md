@@ -131,31 +131,33 @@ O caranguejo segura a placa do cardápio, na página inicial e na de reservas. T
 - Este site substituiu o sistema de reservas antigo no repositório `barracacumbucobeach/cumbucobeach`. O antigo continua no histórico do GitHub (commit `ebdacd8`), caso seja preciso voltar.
 - **Não apague** `CNAME` (é ele que liga o domínio cumbucobeach.com.br) nem `.nojekyll`.
 - `ambientes.html`, `contato.html`, `localizacao.html`, `sucesso.html` e `politica-privacidade.html` existem só para levar os endereços antigos para as páginas novas.
-- `.github/workflows/manter-supabase-ativo.yml` é o despertador do banco antigo (Supabase). Ele não tem relação com o site: só evita que o banco com as reservas antigas entre em pausa. Pode ser apagado quando esses dados não forem mais necessários.
 - O painel antigo da equipe (`admin-login.html` e as páginas `admin-*`) não existe mais. No lugar dele ficou `reservas.html`.
 
 ### Área do administrador (link no rodapé do site)
-Uma área só, com um login só (usuários do Supabase › Authentication › Users). Tem três partes:
+Uma área só, com um login só. Tem três partes:
 
 - **Reservas** (`reservas.html`): resumo do período (reservas, faltam confirmar, confirmadas, não compareceram, canceladas, pessoas esperadas), filtros por período, por dia, por área (Área, Tenda, Salão) e busca. A lista vem separada por dia. Em cada reserva dá para trocar a situação, abrir o WhatsApp do cliente, editar e excluir. "Baixar planilha" gera um CSV do que estiver na tela.
 - **Configurações do site** (`admin.html`): cada aba explica o que muda e onde aparece no site. O que for mudado é publicado para todos os visitantes.
 - **Usuários** (`admin.html#usuarios`): lista quem tem acesso, cria usuário novo e tira acesso.
 
 ### O que fica no Supabase
-- **Reservas:** a página de reserva pede nome, WhatsApp (obrigatório) e e-mail (opcional). Abre o WhatsApp da barraca e, logo depois, grava a reserva pela função `registrar_reserva`, que já existia no banco.
-- **Configurações do site:** ficam na tabela `configuracoes`, linha de `id` 2 (a linha 1 é do sistema antigo e não é usada). Todo visitante lê; só a equipe logada grava.
+- **Reservas:** a página de reserva pede nome, WhatsApp (obrigatório) e e-mail (opcional). Abre o WhatsApp da barraca e, logo depois, grava a reserva pela função `registrar_reserva`.
+- **Configurações do site:** ficam na tabela `configuracoes`, linha de `id` 2. Todo visitante lê; só a equipe logada grava.
 - **Fotos enviadas pelas configurações:** vão para a pasta (bucket) `ambientes`, dentro de `site/`.
 - Se o banco estiver em pausa ou fora do ar, o cliente não percebe: o WhatsApp abre do mesmo jeito e o site usa a última cópia das configurações guardada no aparelho, ou o conteúdo padrão.
 - A ligação fica no bloco `BANCO`, em `js/site.js`. Com `url` vazio, nada é gravado nem lido do banco.
 
-### Para criar usuários pela área do administrador (uma vez só)
-Criar usuário exige a chave secreta do Supabase, que não pode ficar no site. Por isso o cadastro roda dentro do Supabase, na função `equipe`:
-1. supabase.com › projeto da barraca › **Edge Functions** › **Deploy a new function** › **Via Editor**.
-2. Nome da função: `equipe`.
-3. Apague o código de exemplo e cole o conteúdo de `supabase/functions/equipe/index.ts`.
-4. **Deploy function**. Depois, na aba Usuários, toque em "Conferir de novo".
+### Usuários da equipe
+- O login pode ser um **e-mail** ou um **nome de usuário** (por exemplo: gerente, caixa), sempre com senha de pelo menos 8 caracteres. Por dentro, o nome de usuário vira um e-mail interno terminado em `@equipe.cumbucobeach.com.br`; ninguém precisa saber disso para usar.
+- **Primeiro acesso:** enquanto não existe nenhum usuário, a tela de login da área do administrador mostra "Primeiro acesso" e deixa criar o primeiro usuário ali mesmo. Depois que ele existe, essa tela não aparece mais.
+- Os outros usuários são criados e removidos na aba **Usuários**.
+- Só quem está na tabela `equipe` vê as reservas e muda o site. Uma conta criada por fora, sem estar na equipe, não vê nada.
+- O cadastro roda na função `equipe` do Supabase (Edge Functions), já publicada. O código dela está em `supabase/functions/equipe/index.ts`; se for publicada de novo pelo painel, deixe a opção "Verify JWT" desligada (a própria função confere o login).
 
-Enquanto a função não estiver ligada, a aba Usuários mostra esse passo a passo, e os usuários podem ser criados direto no Supabase (Authentication › Users › Add user, com Auto Confirm User).
+### Projeto do Supabase
+- Conta nova (organização `barracacumbucobeachreserva`), projeto `cumbucobeach-reservas`, endereço `https://zmxlpbkxfnfrrtruzbqj.supabase.co`, região São Paulo, criado em 07/12/2026. O projeto antigo (`czctzdqipmowgckicwhj`) não é mais usado pelo site.
+- Tabelas: `reservas`, `configuracoes` (o site usa a linha de `id` 2) e `equipe`. Pasta de fotos: `ambientes`.
+- `.github/workflows/manter-supabase-ativo.yml` consulta o banco a cada 3 dias, para o plano grátis não pausar o projeto.
 
 ### Link compartilhado
 `img/compartilhar.jpg` (1200 x 630, com a logo) é a imagem que aparece quando o link do site é enviado no WhatsApp, Instagram ou Facebook. Título e descrição ficam nas linhas `og:` do começo de `index.html`, `reservar.html` e `cardapio.html`. O WhatsApp guarda a prévia antiga por um tempo; em link já enviado ela pode demorar a mudar.
