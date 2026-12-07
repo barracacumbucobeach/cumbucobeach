@@ -6,6 +6,15 @@
 <meta name="robots" content="noindex">
 <title>Configurações | Cumbuco Beach</title>
 <link rel="stylesheet" href="css/site.css">
+<meta name="robots" content="noindex, nofollow">
+<style>
+html.cb-tranca main.adm{display:none}
+#porta{max-width:460px}
+#porta form{display:grid;gap:14px;margin-top:22px}
+#p-msg{min-height:1.4em;margin:0;font-weight:500;color:var(--deep)}
+#p-msg[data-s=error]{color:#B3361C}
+</style>
+<script>document.documentElement.className+=' cb-tranca';</script>
 </head>
 <body>
 
@@ -16,9 +25,23 @@
       <a class="btn btn--sm btn--line" href="index.html">Ver o site</a>
       <a class="btn btn--sm btn--line" href="reservar.html">Página de reserva</a>
       <a class="btn btn--sm btn--teal" href="reservas.html">Reservas recebidas</a>
+      <button class="btn btn--sm btn--line" type="button" id="p-sair" hidden>Sair</button>
     </nav>
   </div>
 </header>
+
+<div class="adm" id="porta-area" hidden>
+  <div class="wrap" id="porta">
+    <h1>Área do administrador</h1>
+    <p class="lead">Entre com o e-mail e a senha da equipe, os mesmos das reservas recebidas.</p>
+    <form id="p-form" novalidate>
+      <div class="field"><label for="p-email">E-mail</label><input id="p-email" type="email" autocomplete="username" required></div>
+      <div class="field"><label for="p-senha">Senha</label><input id="p-senha" type="password" autocomplete="current-password" required></div>
+      <button class="btn" type="submit">Entrar</button>
+      <p id="p-msg" role="status" aria-live="polite"></p>
+    </form>
+  </div>
+</div>
 
 <main class="adm">
   <div class="wrap">
@@ -299,6 +322,55 @@ $('#b-reset').addEventListener('click',function(e){
 });
 
 CB.load().then(function(c){cfg=c;fill()});
+})();
+</script>
+<script>
+/* porta da área do administrador: mesmo login (Supabase) da página reservas.html */
+(function(){
+'use strict';
+var B=(window.CB&&CB.banco)||{}, U=String(B.url||'').replace(/\/+$/,''), C=B.chave||'', K='cb_painel_sessao';
+var $=function(s){return document.querySelector(s)}, raiz=document.documentElement;
+function sessao(){try{return JSON.parse(localStorage.getItem(K)||'null')}catch(e){return null}}
+function guardar(j){var s={a:j.access_token,r:j.refresh_token,x:Date.now()+((+j.expires_in||3600)-60)*1000};try{localStorage.setItem(K,JSON.stringify(s))}catch(e){}return s}
+function pedir(caminho,o){
+  o=o||{}; var h={apikey:C,'Content-Type':'application/json'}; if(o.token)h.Authorization='Bearer '+o.token;
+  return fetch(U+caminho,{method:o.metodo||'GET',headers:h,body:o.corpo?JSON.stringify(o.corpo):undefined}).then(function(r){
+    return r.text().then(function(t){var j=null;try{j=t?JSON.parse(t):null}catch(e){}
+      if(!r.ok){var er=new Error((j&&(j.error_description||j.msg||j.message))||('erro '+r.status));er.status=r.status;throw er}return j});
+  });
+}
+function abrir(){raiz.className=raiz.className.replace(/\s*cb-tranca/g,'');$('#porta-area').hidden=true;$('#p-sair').hidden=false}
+function fechar(msg){
+  try{localStorage.removeItem(K)}catch(e){}
+  if(!/cb-tranca/.test(raiz.className))raiz.className+=' cb-tranca';
+  $('#porta-area').hidden=false;$('#p-sair').hidden=true;$('#p-msg').dataset.s=msg?'error':'';$('#p-msg').textContent=msg||'';
+}
+function conferir(){
+  var s=sessao(); if(!s||!s.a){fechar('');return}
+  var t=Date.now()<s.x?Promise.resolve(s.a):pedir('/auth/v1/token?grant_type=refresh_token',{metodo:'POST',corpo:{refresh_token:s.r}}).then(function(j){return guardar(j).a});
+  t.then(function(a){return pedir('/auth/v1/user',{token:a})}).then(abrir,function(e){
+    if(e&&e.status)fechar('A sessão terminou. Entre de novo.'); /* o banco recusou a sessão */
+    else abrir(); /* sem internet ou banco em pausa: este aparelho já tinha entrado antes */
+  });
+}
+$('#p-form').addEventListener('submit',function(e){
+  e.preventDefault(); var m=$('#p-msg'), em=$('#p-email').value.trim(), se=$('#p-senha').value;
+  m.dataset.s=''; if(!em||!se){m.dataset.s='error';m.textContent='Escreva o e-mail e a senha.';return}
+  m.textContent='Entrando…';
+  pedir('/auth/v1/token?grant_type=password',{metodo:'POST',corpo:{email:em,password:se}}).then(function(j){
+    guardar(j);$('#p-senha').value='';m.textContent='';abrir();
+  },function(er){
+    m.dataset.s='error';
+    m.textContent=/invalid login|invalid_grant/i.test(er.message)?'E-mail ou senha incorretos.':
+      er.status?'O Supabase respondeu: '+er.message:'Não consegui falar com o banco. Confira a internet ou se o Supabase está em pausa.';
+  });
+});
+$('#p-sair').addEventListener('click',function(){
+  var s=sessao(); if(s)pedir('/auth/v1/logout',{metodo:'POST',token:s.a}).catch(function(){});
+  fechar('');
+});
+if(!U||!C){$('#porta-area').hidden=false;$('#p-msg').dataset.s='error';$('#p-msg').textContent='O banco está desligado em js/site.js (bloco BANCO), então não há como entrar.';$('#p-form').querySelector('button').disabled=true}
+else conferir();
 })();
 </script>
 </body>
