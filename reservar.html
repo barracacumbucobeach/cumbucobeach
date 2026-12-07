@@ -60,6 +60,10 @@
         </fieldset>
         <div class="field" id="fd-nome"><label for="f-nome">4. Seu nome</label><input id="f-nome" name="nome" type="text" autocomplete="name" placeholder="Como você se chama?"></div>
         <div class="two">
+          <div class="field" id="fd-tel"><label for="f-tel">5. Seu WhatsApp</label><input id="f-tel" name="tel" type="tel" inputmode="tel" autocomplete="tel" maxlength="20" placeholder="(85) 90000-0000"></div>
+          <div class="field" id="fd-email"><label for="f-email">E-mail <span class="opt">(opcional)</span></label><input id="f-email" name="email" type="email" autocomplete="email" maxlength="120" placeholder="voce@email.com"></div>
+        </div>
+        <div class="two">
           <div class="field"><label for="f-oca">Ocasião <span class="opt">(opcional)</span></label>
             <select id="f-oca" name="oca"><option value="">Só curtir a praia</option><option value="Encontro a dois">Encontro a dois</option><option value="Almoço em família">Almoço em família</option><option value="Turma de amigos">Turma de amigos</option><option value="Aniversário">Aniversário</option><option value="Comemoração">Comemoração</option></select></div>
           <div class="field"><label for="f-obs">Observação <span class="opt">(opcional)</span></label><input id="f-obs" name="obs" type="text" maxlength="140" placeholder="Ex.: cadeira para criança, aniversariante"></div>
@@ -67,6 +71,7 @@
         <button class="btn" type="submit">Enviar reserva pelo WhatsApp</button>
         <p class="msg" id="msg" role="status" aria-live="polite"></p>
         <p class="small">Reservas das 9h às 14h30. Funcionamento todos os dias, das 9h às 17h. Sem cadastro e sem aplicativo.</p>
+        <p class="small">Seu WhatsApp e e-mail ficam só com a barraca, para confirmar a reserva.</p>
       </form>
 
       <aside class="rside" aria-label="Resumo da reserva">
@@ -110,7 +115,7 @@ function chip(host,name,value,label){
 }
 HORAS.forEach(function(h){chip($('#c-hor'),'hor',h,h)});
 function g(n){return (form.querySelector('input[name='+n+']:checked')||{}).value||''}
-function val(){return {amb:g('amb'),esp:g('esp'),hor:g('hor'),data:form.data.value,pes:form.pes.value,nome:form.nome.value.trim(),oca:form.oca.value,obs:form.obs.value.trim()}}
+function val(){return {amb:g('amb'),esp:g('esp'),hor:g('hor'),data:form.data.value,pes:form.pes.value,nome:form.nome.value.trim(),tel:form.tel.value.trim(),email:form.email.value.trim(),oca:form.oca.value,obs:form.obs.value.trim()}}
 function texto(v,final){
   var local=v.amb?(v.esp||v.amb+' (qualquer espaço)'):'…';
   return 'Olá! Quero reservar na Barraca '+(cfg?cfg.nome:'Cumbuco Beach')+'.\n\nNome: '+(v.nome||'…')+'\nPessoas: '+(v.pes||'…')+'\nDia: '+(CB.br(v.data)||'…')+'\nHorário: '+(v.hor||'…')+'\nLugar: '+local+(v.oca?'\nOcasião: '+v.oca:'')+(v.obs?'\nObservação: '+v.obs:'')+(final?'\n\nPode confirmar?':'');
@@ -177,7 +182,8 @@ CB.load().then(function(c){
 function bad(id,on){var el=$('#'+id); if(on)el.setAttribute('aria-invalid','true'); else el.removeAttribute('aria-invalid')}
 form.addEventListener('submit',function(e){
   e.preventDefault(); var v=val(), p=CB.partes(); msg.dataset.s='';
-  ['fd-data','fd-pes','fd-nome'].forEach(function(i){bad(i,false)});
+  ['fd-data','fd-pes','fd-nome','fd-tel','fd-email'].forEach(function(i){bad(i,false)});
+  var dig=v.tel.replace(/\D/g,'');
   var erro=null,foco=null;
   if(!v.amb){erro='Escolha o ambiente: área, tenda ou salão.'}
   else if(!v.data||v.data<p.iso){bad('fd-data',true);erro='Escolha o dia da reserva.';foco=form.data}
@@ -185,14 +191,16 @@ form.addEventListener('submit',function(e){
   else if(!v.hor){erro='Escolha o horário de chegada.'}
   else if(v.data===p.iso&&p.t>=870){bad('fd-data',true);erro='As reservas de hoje já encerraram. Escolha amanhã.';foco=form.data}
   else if(v.data===p.iso&&MIN[v.hor]<=p.t){erro='Esse horário já passou. Escolha um mais tarde ou outro dia.'}
-  else if(!v.nome){bad('fd-nome',true);erro='Escreva o seu nome.';foco=form.nome}
+  else if(v.nome.length<3){bad('fd-nome',true);erro='Escreva o seu nome.';foco=form.nome}
+  else if(dig.length<10||dig.length>13){bad('fd-tel',true);erro='Escreva o seu WhatsApp com DDD.';foco=form.tel}
+  else if(v.email&&!/^[^@\s]+@[^@\s]+\.[a-z]{2,}$/i.test(v.email)){bad('fd-email',true);erro='Confira o e-mail ou deixe em branco.';foco=form.email}
   if(!erro&&v.esp&&ocupado(v.esp,v.data))erro='Esse espaço já está ocupado nesse dia. Escolha outro.';
   if(erro){msg.dataset.s='error';msg.textContent=T(erro);if(foco)foco.focus();return}
   try{localStorage.setItem('cb_ultima_reserva',JSON.stringify({nome:v.nome,amb:v.amb,esp:v.esp,pes:v.pes,hor:v.hor}))}catch(e){}
   var url='https://wa.me/'+WA+'?text='+encodeURIComponent(texto(v,true));
   msg.textContent=T('Abrindo o WhatsApp com a sua reserva.');
   var w=window.open(url,'_blank','noopener');
-  CB.registrar({nome:v.nome,pessoas:v.pes,data:v.data,horario:v.hor,ambiente:v.amb,espaco:v.esp,ocasiao:v.oca,observacao:v.obs}); /* só depois do WhatsApp, e sem travar se a nuvem estiver fora */
+  CB.registrar({nome:v.nome,telefone:v.tel,email:v.email,pessoas:v.pes,data:v.data,horario:v.hor,ambiente:v.amb,espaco:v.esp,ocasiao:v.oca,observacao:v.obs}); /* só depois do WhatsApp, e sem travar se a nuvem estiver fora */
   if(!w){msg.innerHTML=T('Se o WhatsApp não abriu,')+' <a class="link" href="'+url+'" target="_blank" rel="noopener">'+T('toque aqui para enviar')+'</a>.'}
 });
 })();

@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Reservas recebidas | Barraca Cumbuco Beach</title>
+<meta name="theme-color" content="#FBF1D4">
+<link rel="icon" href="img/logo.png">
+<link rel="stylesheet" href="css/site.css">
+<style>
+.rs__bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:22px 0 14px}
+.rs__bar input[type=search]{flex:1 1 220px;min-height:46px;padding:0 16px;border:0;border-radius:14px;background:var(--cream);color:var(--deep);font-weight:500}
+.rs__tabs{display:flex;flex-wrap:wrap;gap:8px}
+.rs__tabs button{min-height:42px;padding:0 16px;border:0;border-radius:999px;background:var(--cream);color:var(--deep);font-weight:600;cursor:pointer}
+.rs__tabs button[aria-pressed=true]{background:var(--deep);color:#fff}
+.rs__info{color:var(--muted);font-size:var(--s-sm);margin:0 0 14px}
+.rs__list{display:grid;gap:12px;list-style:none;padding:0;margin:0}
+.rs__c{display:grid;gap:10px;padding:16px 18px;border-radius:var(--r);background:var(--cream)}
+.rs__top{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:baseline;justify-content:space-between}
+.rs__when{font-family:var(--font-d);font-weight:600;font-size:var(--s-body);color:var(--deep)}
+.rs__nome{font-family:var(--font-d);font-weight:600;font-size:1.25rem;color:var(--deep);margin:0;overflow-wrap:anywhere}
+.rs__meta{margin:0;color:var(--deep);overflow-wrap:anywhere}
+.rs__obs{margin:0;color:var(--muted);font-size:var(--s-sm);overflow-wrap:anywhere}
+.rs__acts{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.rs__acts a,.rs__acts select{min-height:42px;display:inline-flex;align-items:center;padding:0 14px;border-radius:999px;border:0;background:#fff;color:var(--deep);font-weight:600;text-decoration:none;font-size:var(--s-sm)}
+.rs__acts select{width:auto;max-width:100%;padding-right:34px;cursor:pointer}
+.rs__acts a:focus-visible,.rs__acts select:focus-visible,.rs__tabs button:focus-visible,.rs__bar input:focus-visible{outline:3px solid var(--teal);outline-offset:2px}
+.rs__st{display:inline-block;padding:4px 12px;border-radius:999px;font-size:var(--s-sm);font-weight:600;background:#fff;color:var(--deep)}
+.rs__st[data-t=pend]{background:#FFE2A8}
+.rs__st[data-t=ok]{background:#BFE8D2}
+.rs__st[data-t=fim]{background:#D8E3E5}
+.rs__st[data-t=nao]{background:#F6C6BC}
+.rs__login{max-width:420px;display:grid;gap:14px;margin-top:22px}
+.rs__msg{min-height:1.4em;margin:0;color:var(--deep);font-weight:500}
+.rs__msg[data-s=error]{color:#B3361C}
+</style>
+</head>
+<body>
+<header class="nav" id="nav">
+  <div class="wrap nav__in">
+    <a class="nav__logo" href="index.html" aria-label="Ver o site"><span class="badge"><img src="img/logo.png" alt="" width="420" height="325"></span></a>
+    <nav class="nav__links" aria-label="Atalhos" style="display:flex">
+      <a class="btn btn--sm btn--line" href="index.html">Ver o site</a>
+      <a class="btn btn--sm btn--line" href="admin.html">Configurações</a>
+      <button class="btn btn--sm btn--teal" type="button" id="sair" hidden>Sair</button>
+    </nav>
+  </div>
+</header>
+
+<main class="adm">
+  <div class="wrap">
+    <h1>Reservas recebidas</h1>
+
+    <section id="v-login" hidden>
+      <p class="lead">Entre com o e-mail e a senha da equipe para ver quem reservou e os contatos.</p>
+      <form class="rs__login" id="f-login" novalidate>
+        <div class="field"><label for="l-email">E-mail</label><input id="l-email" type="email" autocomplete="username" required></div>
+        <div class="field"><label for="l-senha">Senha</label><input id="l-senha" type="password" autocomplete="current-password" required></div>
+        <button class="btn" type="submit">Entrar</button>
+        <p class="rs__msg" id="l-msg" role="status" aria-live="polite"></p>
+      </form>
+    </section>
+
+    <section id="v-lista" hidden>
+      <div class="rs__bar">
+        <div class="rs__tabs" role="group" aria-label="Período" id="tabs">
+          <button type="button" data-f="hoje">Hoje</button>
+          <button type="button" data-f="prox" aria-pressed="true">Próximas</button>
+          <button type="button" data-f="pass">Passadas</button>
+          <button type="button" data-f="todas">Todas</button>
+        </div>
+        <input type="search" id="busca" placeholder="Buscar por nome, telefone ou e-mail" aria-label="Buscar reserva">
+        <button class="btn btn--sm btn--line" type="button" id="atualizar">Atualizar</button>
+        <button class="btn btn--sm btn--line" type="button" id="csv">Baixar contatos</button>
+      </div>
+      <p class="rs__info" id="info" role="status" aria-live="polite"></p>
+      <ul class="rs__list" id="lista"></ul>
+    </section>
+  </div>
+</main>
+
+<script src="js/site.js"></script>
+<script>
+(function(){
+'use strict';
+var B=(window.CB&&CB.banco)||{}, URL0=String(B.url||'').replace(/\/+$/,''), CHAVE=B.chave||'';
+var $=function(s){return document.querySelector(s)};
+var K='cb_painel_sessao', dados=[], filtro='prox', timer=null;
+var STATUS=['Aguardando confirmação','Confirmada','Cliente chegou','Concluída','Cancelada','Não compareceu'];
+function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
+function sessao(){try{return JSON.parse(localStorage.getItem(K)||'null')}catch(e){return null}}
+function guardar(j){var s={a:j.access_token,r:j.refresh_token,x:Date.now()+((+j.expires_in||3600)-60)*1000};try{localStorage.setItem(K,JSON.stringify(s))}catch(e){}return s}
+function esquecer(){try{localStorage.removeItem(K)}catch(e){}}
+function hojeISO(){ /* dia de hoje em Fortaleza */
+  try{return new Intl.DateTimeFormat('en-CA',{timeZone:'America/Fortaleza',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date())}
+  catch(e){var d=new Date();return d.getFullYear()+'-'+('0'+(d.getMonth()+1)).slice(-2)+'-'+('0'+d.getDate()).slice(-2)}
+}
+function br(iso){var p=String(iso||'').split('-');return p.length===3?p[2]+'/'+p[1]+'/'+p[0]:iso||''}
+function semana(iso){var p=String(iso||'').split('-');if(p.length!==3)return '';return ['domingo','segunda','terça','quarta','quinta','sexta','sábado'][new Date(+p[0],+p[1]-1,+p[2]).getDay()]}
+function dig(s){return String(s||'').replace(/\D/g,'')}
+function tom(st){var s=String(st||'').toLowerCase();return s.indexOf('aguard')===0?'pend':s.indexOf('confirm')===0||s.indexOf('cliente')===0?'ok':s.indexOf('conclu')===0?'fim':s.indexOf('cancel')===0||s.indexOf('não')===0?'nao':''}
+
+function pedir(caminho,o){
+  o=o||{};
+  var h={apikey:CHAVE,'Content-Type':'application/json'}; if(o.token)h.Authorization='Bearer '+o.token; if(o.prefer)h.Prefer=o.prefer;
+  return fetch(URL0+caminho,{method:o.metodo||'GET',headers:h,body:o.corpo?JSON.stringify(o.corpo):undefined}).then(function(r){
+    return r.text().then(function(t){
+      var j=null; try{j=t?JSON.parse(t):null}catch(e){}
+      if(!r.ok){var er=new Error((j&&(j.error_description||j.msg||j.message))||('erro '+r.status));er.status=r.status;throw er}
+      return j;
+    });
+  });
+}
+function token(){
+  var s=sessao(); if(!s)return Promise.reject(new Error('sem sessão'));
+  if(Date.now()<s.x)return Promise.resolve(s.a);
+  return pedir('/auth/v1/token?grant_type=refresh_token',{metodo:'POST',corpo:{refresh_token:s.r}}).then(function(j){return guardar(j).a});
+}
+
+function mostrar(logado){
+  $('#v-login').hidden=logado; $('#v-lista').hidden=!logado; $('#sair').hidden=!logado;
+  if(timer){clearInterval(timer);timer=null}
+  if(logado){carregar(); timer=setInterval(function(){if(!document.hidden)carregar(true)},60000)}
+}
+function sair(msg){esquecer(); dados=[]; $('#lista').innerHTML=''; mostrar(false); $('#l-msg').dataset.s=msg?'error':''; $('#l-msg').textContent=msg||''}
+
+function carregar(silencio){
+  if(!silencio)$('#info').textContent='Carregando as reservas…';
+  return token().then(function(t){
+    return pedir('/rest/v1/reservas?select=id,codigo,nome,telefone,email,data,hora,pessoas,ambiente_nome,observacoes,status,origem,created_at&order=data.asc,hora.asc&limit=2000',{token:t});
+  }).then(function(l){dados=l||[]; desenhar()},function(e){
+    if(e.status===401||e.status===403||/sem sessão/.test(e.message)||/refresh/i.test(e.message)){sair('A sessão terminou. Entre de novo.');return}
+    $('#info').textContent='Não consegui falar com o banco agora. Se o Supabase estiver em pausa, abra o painel dele e clique em Restore project. As reservas continuam chegando pelo WhatsApp.';
+  });
+}
+function visiveis(){
+  var h=hojeISO(), q=$('#busca').value.trim().toLowerCase(), qd=dig(q);
+  var l=dados.filter(function(r){
+    if(filtro==='hoje'&&r.data!==h)return false;
+    if(filtro==='prox'&&r.data<h)return false;
+    if(filtro==='pass'&&r.data>=h)return false;
+    if(!q)return true;
+    return String(r.nome||'').toLowerCase().indexOf(q)>=0||String(r.email||'').toLowerCase().indexOf(q)>=0||String(r.codigo||'').toLowerCase().indexOf(q)>=0||(qd.length>=3&&dig(r.telefone).indexOf(qd)>=0);
+  });
+  if(filtro==='pass'||filtro==='todas')l=l.slice().reverse();
+  return l;
+}
+function desenhar(){
+  var l=visiveis(), pes=l.reduce(function(n,r){return n+(+r.pessoas||0)},0);
+  $('#info').textContent=l.length?(l.length+(l.length===1?' reserva, ':' reservas, ')+pes+(pes===1?' pessoa':' pessoas')+'. Atualiza sozinho a cada minuto.'):'Nenhuma reserva neste filtro.';
+  $('#lista').innerHTML=l.map(function(r){
+    var d=dig(r.telefone), wa=d?(d.length<=11?'55'+d:d):'', ops=STATUS.slice();
+    if(r.status&&!ops.some(function(s){return s.toLowerCase()===String(r.status).toLowerCase()}))ops.unshift(r.status);
+    return '<li class="rs__c" data-id="'+esc(r.id)+'">'+
+      '<div class="rs__top"><span class="rs__when">'+esc(br(r.data))+' ('+esc(semana(r.data))+'), '+esc(r.hora)+'</span><span class="rs__st" data-t="'+tom(r.status)+'">'+esc(r.status)+'</span></div>'+
+      '<h2 class="rs__nome">'+esc(r.nome)+'</h2>'+
+      '<p class="rs__meta">'+esc(r.pessoas)+(+r.pessoas===1?' pessoa':' pessoas')+(r.ambiente_nome?' · '+esc(r.ambiente_nome):'')+' · '+esc(r.telefone)+(r.email?' · '+esc(r.email):'')+'</p>'+
+      (r.observacoes?'<p class="rs__obs">'+esc(r.observacoes)+'</p>':'')+
+      '<div class="rs__acts">'+
+        (wa?'<a href="https://wa.me/'+esc(wa)+'" target="_blank" rel="noopener">WhatsApp</a><a href="tel:+'+esc(wa)+'">Ligar</a>':'')+
+        (r.email?'<a href="mailto:'+encodeURIComponent(r.email).replace(/%40/g,'@')+'">E-mail</a>':'')+
+        '<select aria-label="Situação da reserva de '+esc(r.nome)+'">'+ops.map(function(s){return '<option'+(s.toLowerCase()===String(r.status||'').toLowerCase()?' selected':'')+'>'+esc(s)+'</option>'}).join('')+'</select>'+
+      '</div>'+
+      '<p class="rs__obs">Código '+esc(r.codigo)+' · pedido em '+esc(new Date(r.created_at).toLocaleString('pt-BR',{dateStyle:'short',timeStyle:'short'}))+'</p>'+
+    '</li>';
+  }).join('');
+}
+
+$('#lista').addEventListener('change',function(e){
+  if(e.target.tagName!=='SELECT')return;
+  var li=e.target.closest('li'), id=li&&li.getAttribute('data-id'), novo=e.target.value;
+  var r=dados.filter(function(x){return x.id===id})[0]; if(!r)return;
+  var antes=r.status; e.target.disabled=true;
+  token().then(function(t){
+    return pedir('/rest/v1/reservas?id=eq.'+encodeURIComponent(id),{metodo:'PATCH',token:t,prefer:'return=minimal',corpo:{status:novo,updated_at:new Date().toISOString()}});
+  }).then(function(){r.status=novo;desenhar()},function(){e.target.disabled=false;e.target.value=antes;$('#info').textContent='Não consegui salvar a situação. Tente de novo.'});
+});
+$('#tabs').addEventListener('click',function(e){
+  var b=e.target.closest('button'); if(!b)return; filtro=b.getAttribute('data-f');
+  [].forEach.call($('#tabs').children,function(x){x.setAttribute('aria-pressed',x===b?'true':'false')}); desenhar();
+});
+$('#busca').addEventListener('input',desenhar);
+$('#atualizar').addEventListener('click',function(){carregar()});
+$('#sair').addEventListener('click',function(){
+  var s=sessao(); if(s)pedir('/auth/v1/logout',{metodo:'POST',token:s.a}).catch(function(){});
+  sair('');
+});
+$('#csv').addEventListener('click',function(){
+  var l=visiveis(), c=function(v){v=String(v==null?'':v);if(/^[=+\-@\t\r]/.test(v))v="'"+v;return '"'+v.replace(/"/g,'""')+'"'};
+  var t='﻿'+['Data;Hora;Nome;WhatsApp;E-mail;Pessoas;Lugar;Situação;Observações;Código'].concat(l.map(function(r){
+    return [br(r.data),r.hora,r.nome,r.telefone,r.email,r.pessoas,r.ambiente_nome,r.status,r.observacoes,r.codigo].map(c).join(';')})).join('\r\n');
+  var a=document.createElement('a'); a.href=window.URL.createObjectURL(new Blob([t],{type:'text/csv;charset=utf-8'})); a.download='reservas-cumbuco-beach-'+hojeISO()+'.csv';
+  document.body.appendChild(a); a.click(); setTimeout(function(){window.URL.revokeObjectURL(a.href);a.remove()},500);
+});
+$('#f-login').addEventListener('submit',function(e){
+  e.preventDefault(); var m=$('#l-msg'), em=$('#l-email').value.trim(), se=$('#l-senha').value;
+  m.dataset.s=''; if(!em||!se){m.dataset.s='error';m.textContent='Escreva o e-mail e a senha.';return}
+  m.textContent='Entrando…';
+  pedir('/auth/v1/token?grant_type=password',{metodo:'POST',corpo:{email:em,password:se}}).then(function(j){
+    guardar(j); $('#l-senha').value=''; m.textContent=''; mostrar(true);
+  },function(er){
+    m.dataset.s='error';
+    m.textContent=/invalid login|invalid_grant/i.test(er.message)?'E-mail ou senha incorretos.':
+      er.status?'O Supabase respondeu: '+er.message:'Não consegui falar com o banco. Confira a internet ou se o Supabase está em pausa.';
+  });
+});
+
+if(!URL0||!CHAVE){$('#v-login').hidden=false;$('#l-msg').dataset.s='error';$('#l-msg').textContent='O banco está desligado em js/site.js (bloco BANCO).';$('#f-login').querySelector('button').disabled=true}
+else mostrar(!!sessao());
+})();
+</script>
+</body>
+</html>

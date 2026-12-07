@@ -72,6 +72,29 @@ var NUVEM={
   gravar:null,          // function(cfg){...} do painel com login: grava as configurações na nuvem
   reserva:null          // function(reserva){...}: registra a reserva na nuvem (o WhatsApp abre antes, sempre)
 };
+/* ---------- reservas no Supabase da barraca ----------
+   Depois de abrir o WhatsApp, a reserva é gravada no banco pela função registrar_reserva
+   (a mesma que o site anterior usava). Quem vê a lista é a equipe, com login, em reservas.html.
+   A chave abaixo é a "publishable key", pública por natureza. NUNCA coloque aqui a "secret key".
+   Para desligar a gravação, deixe url vazio (''). O WhatsApp funciona do mesmo jeito. */
+var BANCO={url:'https://czctzdqipmowgckicwhj.supabase.co',chave:'sb_publishable_QKab9NHWrJJHcB1HL4sHBA_TmnIPSzX'};
+function codigoReserva(){
+  var d=new Date(),z=function(n){return (n<10?'0':'')+n},abc='ABCDEFGHJKLMNPQRSTUVWXYZ23456789',s='',i;
+  for(i=0;i<4;i++)s+=abc.charAt(Math.floor(Math.random()*abc.length));
+  return 'CB-'+z(d.getDate())+z(d.getMonth()+1)+z(d.getFullYear()%100)+'-'+s;
+}
+NUVEM.reserva=function(v){
+  if(!BANCO.url||!BANCO.chave||!window.fetch)return null;
+  var m=/^(\d{1,2})h(\d{2})?$/.exec(String(v.horario||'')), n=parseInt(v.pessoas,10), obs=[];
+  if(!m)return null;
+  if(!(n>0)){n=13;obs.push('Mais de 12 pessoas')}
+  if(v.ocasiao)obs.push('Ocasião: '+v.ocasiao);
+  if(v.observacao)obs.push(v.observacao);
+  return fetch(BANCO.url+'/rest/v1/rpc/registrar_reserva',{method:'POST',keepalive:true,
+    headers:{apikey:BANCO.chave,Authorization:'Bearer '+BANCO.chave,'Content-Type':'application/json'},
+    body:JSON.stringify({p_codigo:codigoReserva(),p_nome:v.nome||'',p_telefone:v.telefone||'',p_email:v.email||'',p_data:v.data,
+      p_hora:(m[1].length<2?'0':'')+m[1]+':'+(m[2]||'00'),p_pessoas:n,p_ambiente:'',p_ambiente_nome:v.espaco||v.ambiente||'',p_observacoes:obs.join(' | ')})});
+};
 var estado='local';     // de onde veio o conteúdo: local, nuvem, copia ou padrao
 function ligada(){return !!(NUVEM.url&&NUVEM.chave&&window.fetch)}
 function prazo(p,ms){return new Promise(function(res,rej){var t=setTimeout(function(){rej(new Error('demorou'))},ms);p.then(function(v){clearTimeout(t);res(v)},function(e){clearTimeout(t);rej(e)})})}
@@ -237,5 +260,5 @@ function reveal(){
 }
 function ultima(){try{return JSON.parse(localStorage.getItem('cb_ultima_reserva')||'null')}catch(e){return null}}
 
-return {WA:WA,SEMFOTO:SEMFOTO,DEF:DEF,HORAS:HORAS,MIN:MIN,load:load,save:save,reset:reset,merge:merge,nuvem:NUVEM,registrar:registrar,origem:function(){return estado},clone:clone,$:$,$$:$$,esc:esc,reduce:reduce,partes:partes,amanha:amanha,dur:dur,br:br,defIso:defIso,comp:comp,fotosDe:fotosDe,slider:slider,chrome:chrome,T:T,walk:walk,lang:LG,loc:LOC,lugar:lugar,reveal:reveal,ultima:ultima};
+return {banco:BANCO,WA:WA,SEMFOTO:SEMFOTO,DEF:DEF,HORAS:HORAS,MIN:MIN,load:load,save:save,reset:reset,merge:merge,nuvem:NUVEM,registrar:registrar,origem:function(){return estado},clone:clone,$:$,$$:$$,esc:esc,reduce:reduce,partes:partes,amanha:amanha,dur:dur,br:br,defIso:defIso,comp:comp,fotosDe:fotosDe,slider:slider,chrome:chrome,T:T,walk:walk,lang:LG,loc:LOC,lugar:lugar,reveal:reveal,ultima:ultima};
 })();

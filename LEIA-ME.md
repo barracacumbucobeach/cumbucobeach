@@ -132,5 +132,12 @@ O caranguejo segura a placa do cardápio, na página inicial e na de reservas. T
 - **Não apague** `CNAME` (é ele que liga o domínio cumbucobeach.com.br) nem `.nojekyll`.
 - `ambientes.html`, `contato.html`, `localizacao.html`, `sucesso.html` e `politica-privacidade.html` existem só para levar os endereços antigos para as páginas novas.
 - `.github/workflows/manter-supabase-ativo.yml` é o despertador do banco antigo (Supabase). Ele não tem relação com o site: só evita que o banco com as reservas antigas entre em pausa. Pode ser apagado quando esses dados não forem mais necessários.
-- O painel antigo da equipe (`admin-login.html` e as páginas `admin-*`) não existe mais. As reservas chegam só pelo WhatsApp.
+- O painel antigo da equipe (`admin-login.html` e as páginas `admin-*`) não existe mais. No lugar dele ficou `reservas.html`.
+
+### Reservas gravadas no Supabase
+- A reserva pede nome, WhatsApp (obrigatório) e e-mail (opcional). Ao enviar, abre o WhatsApp da barraca e, logo depois, grava a reserva no Supabase pela função `registrar_reserva`, que já existia no banco. Nada precisou mudar no Supabase.
+- Se o banco estiver em pausa ou fora do ar, o cliente não percebe: o WhatsApp abre do mesmo jeito. Só aquela reserva não entra na lista.
+- `reservas.html` é a lista para a equipe: entra com o mesmo e-mail e senha do painel antigo (usuários em Supabase › Authentication › Users). Mostra quem reservou, dia, horário, pessoas, lugar e contatos, com botões de WhatsApp, ligar e e-mail, troca de situação (Confirmada, Cancelada...) e "Baixar contatos" (planilha CSV).
+- A ligação fica no bloco `BANCO`, em `js/site.js`. Para desligar a gravação, deixe `url` vazio.
+- A página de configurações (`admin.html`) continua sem senha e sem ligação com o banco: o que for mudado nela vale só no aparelho onde foi mudado.
 - A imagem do compartilhamento do link (`og:image`) já aponta para o domínio.
