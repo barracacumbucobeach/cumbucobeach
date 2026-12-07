@@ -6,6 +6,7 @@
 <meta name="robots" content="noindex">
 <title>Configurações | Cumbuco Beach</title>
 <link rel="stylesheet" href="css/site.css">
+<link rel="stylesheet" href="css/painel.css">
 <meta name="robots" content="noindex, nofollow">
 <style>
 html.cb-tranca main.adm{display:none}
@@ -23,9 +24,7 @@ html.cb-tranca main.adm{display:none}
     <a class="nav__logo" href="index.html" aria-label="Ver o site"><span class="badge"><img src="img/logo.png" alt="" width="420" height="325"></span></a>
     <nav class="nav__links" aria-label="Atalhos" style="display:flex">
       <a class="btn btn--sm btn--line" href="index.html">Ver o site</a>
-      <a class="btn btn--sm btn--line" href="reservar.html">Página de reserva</a>
-      <a class="btn btn--sm btn--teal" href="reservas.html">Reservas recebidas</a>
-      <button class="btn btn--sm btn--line" type="button" id="p-sair" hidden>Sair</button>
+      <button class="btn btn--sm btn--teal" type="button" id="p-sair" hidden>Sair</button>
     </nav>
   </div>
 </header>
@@ -33,7 +32,7 @@ html.cb-tranca main.adm{display:none}
 <div class="adm" id="porta-area" hidden>
   <div class="wrap" id="porta">
     <h1>Área do administrador</h1>
-    <p class="lead">Entre com o e-mail e a senha da equipe, os mesmos das reservas recebidas.</p>
+    <p class="lead">Entre com o e-mail e a senha da equipe para ver as reservas, os contatos e as configurações do site.</p>
     <form id="p-form" novalidate>
       <div class="field"><label for="p-email">E-mail</label><input id="p-email" type="email" autocomplete="username" required></div>
       <div class="field"><label for="p-senha">Senha</label><input id="p-senha" type="password" autocomplete="current-password" required></div>
@@ -45,10 +44,15 @@ html.cb-tranca main.adm{display:none}
 
 <main class="adm">
   <div class="wrap">
+    <nav class="pn__abas" aria-label="Área do administrador" id="pn-abas">
+      <a href="reservas.html">Reservas</a>
+      <a href="admin.html" data-aba="config" aria-current="page">Configurações do site</a>
+      <a href="admin.html#usuarios" data-aba="usuarios">Usuários</a>
+    </nav>
     <div class="adm__top">
-      <div><h1>Configurações do site</h1><p class="small" id="saved" role="status">Tudo o que você mudar aqui é salvo sozinho.</p></div>
+      <div><h1>Configurações do site</h1><p class="small" id="saved" role="status">Tudo o que você mudar aqui é salvo sozinho e publicado no site.</p></div>
     </div>
-    <p class="note">Por enquanto as alterações ficam salvas <b>neste aparelho</b>. Quando o banco de dados (Supabase) for ligado, elas passam a valer para todos os visitantes. Até lá, use "Exportar" na aba Cópia para guardar ou enviar as configurações.</p>
+    <p class="note">Escolha uma parte do site nos botões abaixo. Cada uma explica o que muda e onde aparece. O que você mudar <b>vale para todos os visitantes</b> em poucos segundos, sem precisar apertar em salvar. Se aparecer o aviso "não consegui publicar", a mudança ficou guardada só neste aparelho: confira a internet e mude de novo.</p>
 
     <div class="adm__tabs" role="tablist" aria-label="Seções" style="margin-top:22px">
       <button class="tab" role="tab" type="button" data-t="geral" aria-selected="true">Geral</button>
@@ -59,8 +63,10 @@ html.cb-tranca main.adm{display:none}
       <button class="tab" role="tab" type="button" data-t="agenda" aria-selected="false">Aviso e agenda</button>
       <button class="tab" role="tab" type="button" data-t="disp" aria-selected="false">Espaços ocupados</button>
       <button class="tab" role="tab" type="button" data-t="copia" aria-selected="false">Cópia</button>
+      <button class="tab" role="tab" type="button" data-t="usuarios" aria-selected="false">Usuários</button>
     </div>
 
+    <div class="pn__ajuda" data-p="geral"><h2>Geral: nome da barraca e faixa de palavras</h2><p>Aqui você muda o nome da barraca, que aparece no topo do site, em "Monte o seu dia" e na mensagem de reserva que vai para o WhatsApp. Muda também as palavras da faixa colorida que passa logo abaixo das fotos do início (Música, Sol, Mar...).</p><p><a href="index.html" target="_blank" rel="noopener">Abrir a página inicial para ver</a></p></div>
     <section class="adm__panel" data-p="geral">
       <div class="box">
         <h2>Nome da barraca</h2>
@@ -72,6 +78,7 @@ html.cb-tranca main.adm{display:none}
       </div>
     </section>
 
+    <div class="pn__ajuda" data-p="topo" hidden><h2>Topo da página: as três primeiras fotos</h2><p>São as fotos que o visitante vê assim que abre o site, ao lado do título "Guarde seu lugar". Escolha as que melhor mostram a barraca: a primeira fica grande e as outras duas ficam menores, embaixo dela.</p><p><a href="index.html" target="_blank" rel="noopener">Abrir o topo da página inicial</a></p></div>
     <section class="adm__panel" data-p="topo" hidden>
       <div class="box">
         <h2>As três fotos do início</h2>
@@ -80,13 +87,16 @@ html.cb-tranca main.adm{display:none}
       </div>
     </section>
 
+    <div class="pn__ajuda" data-p="areas" hidden><h2>Áreas de reserva: título, texto e fotos de cada lugar</h2><p>É a parte "Escolha o seu canto" da página inicial e também o que o cliente vê na página de reserva quando escolhe Área, Tenda ou Salão. Em cada ambiente você muda o título, o texto e as fotos. Mais abaixo dá para colocar fotos próprias em cada espaço (Área 1, Tenda 2...), para o cliente ver exatamente onde vai ficar.</p><p><a href="index.html#ambientes" target="_blank" rel="noopener">Abrir "Escolha o seu canto" no site</a></p></div>
     <section class="adm__panel" data-p="areas" hidden id="p-areas"></section>
 
+    <div class="pn__ajuda" data-p="cardapio" hidden><h2>Cozinha e drinks: os pratos e bebidas em destaque</h2><p>São os cartões com foto que aparecem na página inicial, antes do cardápio completo. Em cada item você muda a foto, o nome, os ingredientes e o preço (o preço é opcional). O cardápio completo, com todos os itens e preços, não é mudado aqui.</p><p><a href="index.html#cardapio" target="_blank" rel="noopener">Abrir os pratos e drinks no site</a></p></div>
     <section class="adm__panel" data-p="cardapio" hidden>
       <div class="box"><h2>Cozinha</h2><p class="small">Só o nome já basta. Se quiser mostrar o que vai no prato, escreva um ingrediente por linha (ou separados por vírgula): eles aparecem em destaque quando o cliente toca na foto.</p><div id="it-coz" style="display:grid;gap:12px"></div><div><button class="btn btn--sm btn--teal" type="button" data-add="coz">Adicionar prato</button></div></div>
       <div class="box"><h2>Drinks</h2><div id="it-dri" style="display:grid;gap:12px"></div><div><button class="btn btn--sm btn--teal" type="button" data-add="dri">Adicionar drink</button></div></div>
     </section>
 
+    <div class="pn__ajuda" data-p="fotos" hidden><h2>Fotos e Instagram: a faixa "Quem vem, volta"</h2><p>É a fileira de fotos que passa perto do fim da página inicial. Aqui você escolhe quais fotos passam nela. Se preferir, dá para ligar o Instagram automático, e a faixa passa a mostrar sozinha as publicações mais recentes da barraca.</p><p><a href="index.html#fotos" target="_blank" rel="noopener">Abrir a faixa de fotos no site</a></p></div>
     <section class="adm__panel" data-p="fotos" hidden>
       <div class="box">
         <h2>Fotos da faixa "Quem vem, volta"</h2>
@@ -125,6 +135,7 @@ html.cb-tranca main.adm{display:none}
       </div>
     </section>
 
+    <div class="pn__ajuda" data-p="agenda" hidden><h2>Aviso e agenda: recados e eventos</h2><p>O aviso do dia é uma faixa no topo da página inicial, para recados rápidos como "Hoje tem música ao vivo". A agenda mostra os próximos eventos da barraca, cada um com um botão para reservar naquela data. Evento que já passou some sozinho.</p><p><a href="index.html" target="_blank" rel="noopener">Abrir a página inicial para ver</a></p></div>
     <section class="adm__panel" data-p="agenda" hidden>
       <div class="box">
         <h2>Aviso do dia</h2>
@@ -143,6 +154,7 @@ html.cb-tranca main.adm{display:none}
       </div>
     </section>
 
+    <div class="pn__ajuda" data-p="disp" hidden><h2>Espaços ocupados: fechar um lugar em um dia</h2><p>Use quando um espaço já está reservado ou fechado em uma data, por exemplo a Tenda 2 no sábado. Na página de reserva ele aparece como "ocupado" e o cliente não consegue escolher esse espaço naquele dia. Os outros dias continuam livres.</p><p><a href="reservar.html" target="_blank" rel="noopener">Abrir a página de reserva</a></p></div>
     <section class="adm__panel" data-p="disp" hidden>
       <div class="box">
         <h2>Espaços ocupados</h2>
@@ -156,6 +168,7 @@ html.cb-tranca main.adm{display:none}
       </div>
     </section>
 
+    <div class="pn__ajuda" data-p="copia" hidden><h2>Cópia: guardar, trazer de volta ou recomeçar</h2><p>Exportar baixa um arquivo com todas as configurações, para guardar como cópia de segurança. Importar aplica um arquivo desses e o site volta a ficar como estava quando a cópia foi feita. Voltar ao padrão apaga tudo o que foi mudado aqui e deixa o site com o conteúdo original.</p></div>
     <section class="adm__panel" data-p="copia" hidden>
       <div class="box">
         <h2>Cópia das configurações</h2>
@@ -168,6 +181,37 @@ html.cb-tranca main.adm{display:none}
         <p class="small" id="b-res" role="status"></p>
       </div>
     </section>
+    <div class="pn__ajuda" data-p="usuarios" hidden><h2>Usuários: quem pode entrar nesta área</h2><p>Cada pessoa da equipe entra com o próprio e-mail e senha. Quem entra vê as reservas e os contatos dos clientes, e também pode mudar o site e criar outros usuários. Dê acesso só a quem precisa e tire o acesso de quem saiu da equipe.</p></div>
+    <section class="adm__panel" data-p="usuarios" hidden>
+      <div class="box">
+        <h2>Quem tem acesso hoje</h2>
+        <p class="note" id="us-estado" role="status">Abra esta parte para ver os usuários.</p>
+        <ul class="us__list" id="us-list"></ul>
+      </div>
+      <div class="box" id="us-novo" hidden>
+        <h2>Dar acesso a outra pessoa</h2>
+        <p class="small">Escreva o e-mail da pessoa e crie uma senha com pelo menos 8 caracteres. Depois passe os dois para ela: é com eles que ela entra em "Área do administrador", no rodapé do site.</p>
+        <form class="us__form" id="us-form" novalidate>
+          <div class="field"><label for="us-email">E-mail da pessoa</label><input id="us-email" type="email" autocomplete="off" maxlength="120"></div>
+          <div class="field"><label for="us-senha">Senha para ela</label><input id="us-senha" type="text" autocomplete="off" maxlength="72" spellcheck="false"></div>
+          <button class="btn btn--sm btn--teal" type="submit">Criar usuário</button>
+        </form>
+        <p class="rs__msg" id="us-msg" role="status" aria-live="polite"></p>
+      </div>
+      <div class="box" id="us-ativar" hidden>
+        <h2>Falta ativar esta parte no Supabase (uma vez só)</h2>
+        <p>Criar usuário exige uma chave secreta, que não pode ficar no site. Por isso o cadastro roda dentro do Supabase, em uma função chamada <b>equipe</b>. Ela ainda não está ligada. Para ligar:</p>
+        <ol class="us__passos">
+          <li>Entre em supabase.com e abra o projeto da barraca.</li>
+          <li>No menu da esquerda, abra <b>Edge Functions</b> e clique em <b>Deploy a new function</b>, opção <b>Via Editor</b>.</li>
+          <li>No nome da função, escreva <b>equipe</b>.</li>
+          <li>Apague o código de exemplo e cole o conteúdo deste arquivo: <a href="https://github.com/barracacumbucobeach/cumbucobeach/blob/main/supabase/functions/equipe/index.ts" target="_blank" rel="noopener">supabase/functions/equipe/index.ts</a>.</li>
+          <li>Clique em <b>Deploy function</b>, volte aqui e toque em "Conferir de novo".</li>
+        </ol>
+        <p class="small">Enquanto isso, dá para criar usuário direto no Supabase: Authentication, Users, Add user, Create new user, com a opção Auto Confirm User marcada.</p>
+        <div><button class="btn btn--sm btn--teal" type="button" id="us-conferir">Conferir de novo</button></div>
+      </div>
+    </section>
   </div>
 </main>
 
@@ -177,7 +221,7 @@ html.cb-tranca main.adm{display:none}
 var $=CB.$,$$=CB.$$,esc=CB.esc, cfg, timer, st=$('#saved');
 function save(){
   clearTimeout(timer); st.textContent='Salvando…';
-  timer=setTimeout(function(){CB.save(cfg).then(function(){st.textContent='Alterações salvas neste aparelho.'}).catch(function(){st.textContent='Não foi possível salvar. Remova algumas fotos e tente de novo.'})},350);
+  timer=setTimeout(function(){CB.save(cfg).then(function(){st.textContent='Alterações salvas e publicadas no site.'}).catch(function(e){st.textContent='Guardei neste aparelho, mas não consegui publicar no site. '+((e&&e.message)||'Confira a internet e mude de novo.')})},600);
 }
 /* fotos enviadas são reduzidas antes de guardar */
 function toData(file){return new Promise(function(res,rej){var u=URL.createObjectURL(file),im=new Image();im.onload=function(){var k=Math.min(1,1400/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);c.getContext('2d').drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(u);res(c.toDataURL('image/jpeg',.82))};im.onerror=function(){rej(new Error('img'))};im.src=u})}
@@ -302,7 +346,11 @@ $('#a-faixa').addEventListener('input',function(e){cfg.faixa=e.target.value.spli
 
 /* abas */
 var tabs=$$('.adm__tabs .tab');
-tabs.forEach(function(t){t.addEventListener('click',function(){tabs.forEach(function(b){b.setAttribute('aria-selected',b===t)});$$('[data-p]').forEach(function(p){p.hidden=p.dataset.p!==t.dataset.t});if(t.dataset.t==='areas')areas()})});
+tabs.forEach(function(t){t.addEventListener('click',function(){tabs.forEach(function(b){b.setAttribute('aria-selected',b===t)});$$('[data-p]').forEach(function(p){p.hidden=p.dataset.p!==t.dataset.t});if(t.dataset.t==='areas')areas();
+  var u=t.dataset.t==='usuarios';$$('#pn-abas [data-aba]').forEach(function(a){if((a.dataset.aba==='usuarios')===u)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});
+  if(u){if(location.hash!=='#usuarios')history.replaceState(null,'','#usuarios');document.dispatchEvent(new Event('cb-usuarios'))}else if(location.hash==='#usuarios')history.replaceState(null,'',location.pathname)})});
+function pelaBarra(){var n=location.hash==='#usuarios'?'usuarios':'geral',t=tabs.filter(function(b){return b.dataset.t===n})[0],at=tabs.filter(function(b){return b.getAttribute('aria-selected')==='true'})[0];if(t&&(n==='usuarios'||(at&&at.dataset.t==='usuarios')))t.click()}
+window.addEventListener('hashchange',pelaBarra); $('#pn-abas').addEventListener('click',function(e){var a=e.target.closest('[data-aba]');if(!a)return;e.preventDefault();history.replaceState(null,'',a.dataset.aba==='usuarios'?'#usuarios':location.pathname);pelaBarra()}); if(location.hash==='#usuarios')pelaBarra();
 
 /* cópia */
 $('#b-exp').addEventListener('click',function(){
@@ -318,10 +366,60 @@ var armed=false;
 $('#b-reset').addEventListener('click',function(e){
   if(!armed){armed=true;e.target.textContent='Confirmar: apagar minhas alterações';return}
   armed=false; e.target.textContent='Voltar ao padrão';
-  CB.reset().then(function(){cfg=CB.clone(CB.DEF);fill();$('#b-res').textContent='O site voltou ao conteúdo padrão.'});
+  CB.reset().then(function(){cfg=CB.clone(CB.DEF);fill();return CB.save(cfg)}).then(function(){$('#b-res').textContent='O site voltou ao conteúdo padrão.'},function(e){$('#b-res').textContent='Voltou ao padrão neste aparelho, mas não consegui publicar no site. '+((e&&e.message)||'')});
 });
 
 CB.load().then(function(c){cfg=c;fill()});
+})();
+</script>
+<script>
+/* usuários da área do administrador: função "equipe" do Supabase (supabase/functions/equipe/index.ts) */
+(function(){
+'use strict';
+var B=(window.CB&&CB.banco)||{}, $=function(s){return document.querySelector(s)}, carregado=false, eu='';
+function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
+function chamar(corpo){
+  return CB.tokenPainel().then(function(t){
+    return fetch(String(B.url).replace(/\/+$/,'')+'/functions/v1/equipe',{method:'POST',headers:{apikey:B.chave,Authorization:'Bearer '+t,'Content-Type':'application/json'},body:JSON.stringify(corpo)});
+  }).then(function(r){
+    return r.text().then(function(t){var j=null;try{j=t?JSON.parse(t):null}catch(e){}
+      if(r.status===404){var f=new Error('falta');f.falta=true;throw f}
+      if(!r.ok)throw new Error((j&&(j.erro||j.message||j.msg))||('erro '+r.status));
+      return j||{}});
+  },function(e){if(e&&/Entre|sessão/.test(e.message||''))throw e;var f=new Error('falta');f.falta=true;throw f});
+}
+function quando(s){return s?new Date(s).toLocaleDateString('pt-BR'):''}
+function listar(){
+  var st=$('#us-estado'); st.textContent='Carregando os usuários…';
+  chamar({acao:'listar'}).then(function(j){
+    carregado=true; eu=j.eu||''; $('#us-ativar').hidden=true; $('#us-novo').hidden=false;
+    var l=(j.usuarios||[]).slice().sort(function(a,b){return String(a.email).localeCompare(String(b.email))});
+    st.textContent=l.length+(l.length===1?' pessoa tem acesso.':' pessoas têm acesso.');
+    $('#us-list').innerHTML=l.map(function(u){
+      return '<li data-id="'+esc(u.id)+'"><div><b>'+esc(u.email)+(u.id===eu?' (você)':'')+'</b><span>Criado em '+esc(quando(u.criado))+(u.ultimo?' · último acesso em '+esc(quando(u.ultimo)):' · ainda não entrou')+'</span></div>'+
+        (u.id===eu?'':'<button type="button" class="btn btn--sm btn--line" data-tirar>Tirar acesso</button>')+'</li>'}).join('');
+  },function(e){
+    $('#us-list').innerHTML='';
+    if(e.falta){$('#us-ativar').hidden=false;$('#us-novo').hidden=true;st.textContent='O cadastro de usuários ainda não está ligado no Supabase. Veja o passo a passo abaixo.'}
+    else st.textContent='Não consegui carregar os usuários. '+e.message;
+  });
+}
+document.addEventListener('cb-usuarios',function(){if(!carregado)listar()});
+$('#us-conferir').addEventListener('click',listar);
+$('#us-form').addEventListener('submit',function(e){
+  e.preventDefault(); var m=$('#us-msg'), em=$('#us-email').value.trim(), se=$('#us-senha').value; m.dataset.s='error';
+  if(!/^[^@\s]+@[^@\s]+\.[a-z]{2,}$/i.test(em)){m.textContent='Confira o e-mail.';$('#us-email').focus();return}
+  if(se.length<8){m.textContent='A senha precisa ter pelo menos 8 caracteres.';$('#us-senha').focus();return}
+  m.dataset.s=''; m.textContent='Criando…'; var bt=e.target.querySelector('button'); bt.disabled=true;
+  chamar({acao:'criar',email:em,senha:se}).then(function(){bt.disabled=false;m.textContent='Usuário criado. Passe o e-mail e a senha para a pessoa.';$('#us-email').value='';$('#us-senha').value='';listar()},
+    function(er){bt.disabled=false;m.dataset.s='error';m.textContent=er.falta?'O cadastro ainda não está ligado no Supabase.':'Não consegui criar. '+er.message});
+});
+$('#us-list').addEventListener('click',function(e){
+  var b=e.target.closest('[data-tirar]'); if(!b)return; var li=b.closest('li');
+  if(!b.dataset.ok){b.dataset.ok='1';b.textContent='Confirmar: tirar o acesso';return}
+  b.disabled=true;
+  chamar({acao:'excluir',id:li.getAttribute('data-id')}).then(listar,function(er){b.disabled=false;delete b.dataset.ok;b.textContent='Tirar acesso';$('#us-estado').textContent='Não consegui tirar o acesso. '+er.message});
+});
 })();
 </script>
 <script>

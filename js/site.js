@@ -95,6 +95,42 @@ NUVEM.reserva=function(v){
     body:JSON.stringify({p_codigo:codigoReserva(),p_nome:v.nome||'',p_telefone:v.telefone||'',p_email:v.email||'',p_data:v.data,
       p_hora:(m[1].length<2?'0':'')+m[1]+':'+(m[2]||'00'),p_pessoas:n,p_ambiente:'',p_ambiente_nome:v.espaco||v.ambiente||'',p_observacoes:obs.join(' | ')})});
 };
+/* sessão da área do administrador (reservas.html e admin.html) */
+function tokenPainel(){
+  var s=null; try{s=JSON.parse(localStorage.getItem('cb_painel_sessao')||'null')}catch(e){}
+  if(!s||!s.a)return Promise.reject(new Error('Entre na área do administrador.'));
+  if(Date.now()<s.x)return Promise.resolve(s.a);
+  return fetch(BANCO.url+'/auth/v1/token?grant_type=refresh_token',{method:'POST',headers:{apikey:BANCO.chave,'Content-Type':'application/json'},body:JSON.stringify({refresh_token:s.r})})
+    .then(function(r){if(!r.ok)throw new Error('A sessão terminou. Entre de novo.');return r.json()})
+    .then(function(j){var n={a:j.access_token,r:j.refresh_token,x:Date.now()+((+j.expires_in||3600)-60)*1000};try{localStorage.setItem('cb_painel_sessao',JSON.stringify(n))}catch(e){}return n.a});
+}
+/* fotos escolhidas no aparelho sobem para a pasta "ambientes" do Supabase; nas configurações fica só o endereço delas */
+function subirFotos(o,t){
+  var fila=[],p=Promise.resolve();
+  (function anda(x){if(!x||typeof x!=='object')return;Object.keys(x).forEach(function(k){var v=x[k];if(typeof v==='string'){if(v.indexOf('data:image/')===0)fila.push([x,k])}else anda(v)})})(o);
+  fila.forEach(function(f){p=p.then(function(){return fetch(f[0][f[1]]).then(function(r){return r.blob()}).then(function(b){
+    var tipo=/png|webp/.test(b.type)?b.type:'image/jpeg',nome='site/'+Date.now()+'-'+Math.random().toString(36).slice(2,8)+'.'+tipo.split('/')[1].replace('jpeg','jpg');
+    return fetch(BANCO.url+'/storage/v1/object/ambientes/'+nome,{method:'POST',headers:{apikey:BANCO.chave,Authorization:'Bearer '+t,'Content-Type':tipo},body:b}).then(function(r){
+      if(!r.ok)throw new Error('Não consegui enviar uma foto para o banco (erro '+r.status+').');
+      f[0][f[1]]=BANCO.url+'/storage/v1/object/public/ambientes/'+nome;
+    });
+  })})});
+  return p;
+}
+/* configurações do site: uma linha (id 2) da tabela "configuracoes" do Supabase. Todo visitante lê; só a equipe logada grava.
+   Se o banco estiver em pausa ou fora do ar, o site usa a última cópia guardada no aparelho ou o conteúdo padrão. */
+if(BANCO.url&&BANCO.chave){
+  NUVEM.url=BANCO.url; NUVEM.chave=BANCO.chave; NUVEM.tabela='configuracoes'; NUVEM.coluna='dados'; NUVEM.id=2;
+  NUVEM.gravar=function(c){
+    return tokenPainel().then(function(t){
+      return subirFotos(c,t).then(function(){return put(c).catch(function(){})}).then(function(){
+        return fetch(BANCO.url+'/rest/v1/configuracoes?on_conflict=id',{method:'POST',
+          headers:{apikey:BANCO.chave,Authorization:'Bearer '+t,'Content-Type':'application/json',Prefer:'resolution=merge-duplicates,return=minimal'},
+          body:JSON.stringify({id:2,dados:c})});
+      });
+    }).then(function(r){if(!r.ok)throw new Error('O banco respondeu erro '+r.status+'.');return true});
+  };
+}
 var estado='local';     // de onde veio o conteúdo: local, nuvem, copia ou padrao
 function ligada(){return !!(NUVEM.url&&NUVEM.chave&&window.fetch)}
 function prazo(p,ms){return new Promise(function(res,rej){var t=setTimeout(function(){rej(new Error('demorou'))},ms);p.then(function(v){clearTimeout(t);res(v)},function(e){clearTimeout(t);rej(e)})})}
@@ -260,5 +296,5 @@ function reveal(){
 }
 function ultima(){try{return JSON.parse(localStorage.getItem('cb_ultima_reserva')||'null')}catch(e){return null}}
 
-return {banco:BANCO,WA:WA,SEMFOTO:SEMFOTO,DEF:DEF,HORAS:HORAS,MIN:MIN,load:load,save:save,reset:reset,merge:merge,nuvem:NUVEM,registrar:registrar,origem:function(){return estado},clone:clone,$:$,$$:$$,esc:esc,reduce:reduce,partes:partes,amanha:amanha,dur:dur,br:br,defIso:defIso,comp:comp,fotosDe:fotosDe,slider:slider,chrome:chrome,T:T,walk:walk,lang:LG,loc:LOC,lugar:lugar,reveal:reveal,ultima:ultima};
+return {banco:BANCO,tokenPainel:tokenPainel,WA:WA,SEMFOTO:SEMFOTO,DEF:DEF,HORAS:HORAS,MIN:MIN,load:load,save:save,reset:reset,merge:merge,nuvem:NUVEM,registrar:registrar,origem:function(){return estado},clone:clone,$:$,$$:$$,esc:esc,reduce:reduce,partes:partes,amanha:amanha,dur:dur,br:br,defIso:defIso,comp:comp,fotosDe:fotosDe,slider:slider,chrome:chrome,T:T,walk:walk,lang:LG,loc:LOC,lugar:lugar,reveal:reveal,ultima:ultima};
 })();

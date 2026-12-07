@@ -54,7 +54,7 @@ As fotos de pratos, drinks, tendas e clientes vieram do Instagram @cumbucobeachb
 
 ## Importante
 - As alterações ficam salvas no aparelho onde foram feitas. Para valerem para todos os visitantes é preciso ligar a nuvem (bloco `NUVEM` em `js/site.js`).
-- A página de configurações pede o login da equipe (o mesmo de `reservas.html`).
+- A página de configurações pede o login da equipe e publica as mudanças para todos os visitantes.
 - O mapa é uma ilustração com o pin da logo; ao clicar abre o Google Maps no endereço.
 
 ## Para confirmar com o cliente
@@ -134,10 +134,28 @@ O caranguejo segura a placa do cardápio, na página inicial e na de reservas. T
 - `.github/workflows/manter-supabase-ativo.yml` é o despertador do banco antigo (Supabase). Ele não tem relação com o site: só evita que o banco com as reservas antigas entre em pausa. Pode ser apagado quando esses dados não forem mais necessários.
 - O painel antigo da equipe (`admin-login.html` e as páginas `admin-*`) não existe mais. No lugar dele ficou `reservas.html`.
 
-### Reservas gravadas no Supabase
-- A reserva pede nome, WhatsApp (obrigatório) e e-mail (opcional). Ao enviar, abre o WhatsApp da barraca e, logo depois, grava a reserva no Supabase pela função `registrar_reserva`, que já existia no banco. Nada precisou mudar no Supabase.
-- Se o banco estiver em pausa ou fora do ar, o cliente não percebe: o WhatsApp abre do mesmo jeito. Só aquela reserva não entra na lista.
-- `reservas.html` é a lista para a equipe: entra com o mesmo e-mail e senha do painel antigo (usuários em Supabase › Authentication › Users). Mostra quem reservou, dia, horário, pessoas, lugar e contatos, com botões de WhatsApp, ligar e e-mail, troca de situação (Confirmada, Cancelada...) e "Baixar contatos" (planilha CSV).
-- A ligação fica no bloco `BANCO`, em `js/site.js`. Para desligar a gravação, deixe `url` vazio.
-- A página de configurações (`admin.html`, link "Área do administrador" do rodapé) pede o mesmo e-mail e senha de `reservas.html`. Quem entra em uma já está dentro da outra, e o botão Sair vale para as duas. O que for mudado nas configurações continua valendo só no aparelho onde foi mudado.
-- A imagem do compartilhamento do link (`og:image`) já aponta para o domínio.
+### Área do administrador (link no rodapé do site)
+Uma área só, com um login só (usuários do Supabase › Authentication › Users). Tem três partes:
+
+- **Reservas** (`reservas.html`): resumo do período (reservas, faltam confirmar, confirmadas, não compareceram, canceladas, pessoas esperadas), filtros por período, por dia, por área (Área, Tenda, Salão) e busca. A lista vem separada por dia. Em cada reserva dá para trocar a situação, abrir o WhatsApp do cliente, editar e excluir. "Baixar planilha" gera um CSV do que estiver na tela.
+- **Configurações do site** (`admin.html`): cada aba explica o que muda e onde aparece no site. O que for mudado é publicado para todos os visitantes.
+- **Usuários** (`admin.html#usuarios`): lista quem tem acesso, cria usuário novo e tira acesso.
+
+### O que fica no Supabase
+- **Reservas:** a página de reserva pede nome, WhatsApp (obrigatório) e e-mail (opcional). Abre o WhatsApp da barraca e, logo depois, grava a reserva pela função `registrar_reserva`, que já existia no banco.
+- **Configurações do site:** ficam na tabela `configuracoes`, linha de `id` 2 (a linha 1 é do sistema antigo e não é usada). Todo visitante lê; só a equipe logada grava.
+- **Fotos enviadas pelas configurações:** vão para a pasta (bucket) `ambientes`, dentro de `site/`.
+- Se o banco estiver em pausa ou fora do ar, o cliente não percebe: o WhatsApp abre do mesmo jeito e o site usa a última cópia das configurações guardada no aparelho, ou o conteúdo padrão.
+- A ligação fica no bloco `BANCO`, em `js/site.js`. Com `url` vazio, nada é gravado nem lido do banco.
+
+### Para criar usuários pela área do administrador (uma vez só)
+Criar usuário exige a chave secreta do Supabase, que não pode ficar no site. Por isso o cadastro roda dentro do Supabase, na função `equipe`:
+1. supabase.com › projeto da barraca › **Edge Functions** › **Deploy a new function** › **Via Editor**.
+2. Nome da função: `equipe`.
+3. Apague o código de exemplo e cole o conteúdo de `supabase/functions/equipe/index.ts`.
+4. **Deploy function**. Depois, na aba Usuários, toque em "Conferir de novo".
+
+Enquanto a função não estiver ligada, a aba Usuários mostra esse passo a passo, e os usuários podem ser criados direto no Supabase (Authentication › Users › Add user, com Auto Confirm User).
+
+### Link compartilhado
+`img/compartilhar.jpg` (1200 x 630, com a logo) é a imagem que aparece quando o link do site é enviado no WhatsApp, Instagram ou Facebook. Título e descrição ficam nas linhas `og:` do começo de `index.html`, `reservar.html` e `cardapio.html`. O WhatsApp guarda a prévia antiga por um tempo; em link já enviado ela pode demorar a mudar.
