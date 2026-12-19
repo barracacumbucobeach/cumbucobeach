@@ -99,23 +99,26 @@ Em todo o site o sol é o da logo, com os raios na volta inteira (página inicia
 - O menu do topo fica fixo em todas as telas, mesmo rolando a página: no computador ele não some mais ao descer.
 - Os botões "Cardápio" e "Reservar" (na página de reservas, "Cardápio" e "WhatsApp") aparecem sempre, também no celular e no tablet.
 - No celular e no tablet, para tudo caber, o idioma virou um botão só com o idioma atual (PT); ao tocar, abre PT, EN e ES. No computador continua como antes, com os três lado a lado.
-- O botão "Guardar minha mesa" do pé da tela continua como antes.
+- No celular, a barra do pé da tela tem "Ver cardápio" e "Guardar minha mesa" (veja "Barra de baixo no celular").
 
-## Caranguejo do cardápio (versão 9)
+## Peixe da Cumbuco Beach (mascote do site)
 
-O caranguejo segura a placa do cardápio, na página inicial e na de reservas. Tocar nele abre o cardápio. Tudo dele está em `js/caranguejo.js`; as frases em inglês e espanhol ficam em `js/i18n.js`.
+O peixe do rabo em onda substituiu o caranguejo (que era da outra empresa). Ele aparece na página inicial e na de reservas. Tudo dele está em `js/peixe.js` e as imagens em `img/peixe/`: o peixe, e o sol e as ondas recortados da logo oficial.
 
-- **Só aparece onde não cobre nada.** Antes de aparecer, ele confere a tela e só entra num lugar sem texto, sem foto e sem botão embaixo dele: um canto de baixo que esteja livre, ou o espaço vazio em cima de um título, de um botão ou de uma foto (de onde ele "sai de trás"). Se não houver lugar livre naquele momento, ele espera e aparece mais adiante.
-- Se a pessoa rolar a página e algum texto ou foto chegar embaixo dele no canto, ele desce rápido para fora da tela e volta depois em outro lugar livre. Nos pousos em cima de títulos, botões e fotos, rolar a página faz ele voltar para trás deles na hora.
-- O balão de fala vai para o lado (ou para cima) onde não cobre nada; se em todo lugar fosse cobrir, ele não fala, só faz o gesto. A placa só sobe se o espaço em cima dele estiver vazio, e o "x" de fechar só aparece onde não cobre nada.
-- **No computador**, nos cantos livres, aparece de mansinho espiando ("Psiu!"), entra, finge que vai embora ("Brincadeira! Tô aqui!"), mostra a placa e fica oferecendo o cardápio ("Bateu fome? Me toca!"). No meio do tempo sai do canto para um pouso ou espia na beirada ("Achou!"). Depois de uns 40 segundos some e aparece do outro lado.
-- **No celular e no tablet**, os cantos quase sempre têm texto ou foto embaixo, então ele faz visitas curtas nos espaços livres: sai de trás de um título e anda por cima das letras ("Licença, tô passando!"), sai de trás de uma foto ou de um botão, ou espia na beirada; depois vai embora e volta uns 7 a 12 segundos depois.
-- **Fim da página ("Vem pra cá!")**: quando o "Vem pra cá!" aparece inteiro na tela, ele sai de trás do "V" e surfa por cima das letras, subindo e descendo com a onda do nome e inclinando o corpo nas subidas e descidas. Embaixo do logo ele mergulha atrás das letras (fica só a placa aparecendo) para não cobrir o logo, e sobe de novo no "cá!" ("Pegando onda!", "Te espero na praia!"). Acontece uma vez a cada chegada ao fim da página.
-- Se ele estiver espiando e a pessoa passar o mouse ou tocar nele, ele anda para frente ("Oi! Quer ver o cardápio?"), se ali estiver livre; com ele à vista, o toque abre o cardápio.
-- Reage à parte do site que a pessoa está olhando (ocasiões, ambientes, "Monte o seu dia", pratos, "E tem muito mais no cardápio", fotos, mapa) e incentiva quem está fazendo a reserva, sempre aparecendo no lugar livre mais perto do que ele está mostrando. Se não houver lugar livre, ele não aparece para aquela reação.
-- O "x" redondo acima dele fecha o caranguejo ("Tá bom, tchau!"). Fechado, ele não aparece mais em nenhuma página durante aquela visita; numa nova visita, volta.
-- Quem usa "reduzir movimento" no aparelho vê o caranguejo parado num canto livre; se nenhum canto estiver livre, ele fica escondido até ficar.
-- Para tirar o caranguejo, apague a linha `<script src="js/caranguejo.js"></script>` do fim de `index.html` e de `reservar.html`.
+- **Cena completa, num canto livre de baixo:** as ondas e o sol da logo sobem, o peixe sai da água batendo o rabo, arqueia o corpo no ar e mergulha na frente do sol. Do espirro da água sobe a plaquinha, que é um link: "Ver cardápio" ou, perto do cardápio e dos ambientes, "Reservar". Na página de reservas é sempre "Ver cardápio". Com o mouse em cima da plaquinha, ela não vai embora. Depois de alguns segundos tudo desce e some.
+- **Pulinho na borda de títulos e botões:** a borda de cima vira a linha da água. Aparece uma faixinha das ondas da logo, o peixe salta e mergulha de volta, em uns 2 segundos.
+- **No celular:** ele também salta de dentro da barra de baixo ("Ver cardápio" e "Guardar minha mesa"), mergulha no outro botão e o botão dá um pulinho. Na maioria das vezes cai no "Ver cardápio".
+- **"Vem pra cá!" no fim da página:** o peixe salta de uma ponta à outra da frase, passando por trás das letras.
+- **Só aparece onde não cobre textos nem fotos.** Antes de cada aparição ele confere a tela. O pulo na barra de baixo do celular é a exceção: dura menos de 2 segundos e sai de dentro da própria barra. Se a pessoa rolar a página e algo chegar embaixo da cena do canto, ela sai na hora.
+- **Frequência:** a primeira vez uns 5 a 8 segundos depois de abrir a página, depois de 16 a 35 em 16 a 35 segundos, sempre com a página parada.
+- O "x" redondo fecha o peixe. Fechado, ele não aparece mais em nenhuma página durante aquela visita; numa nova visita, volta.
+- Quem usa "reduzir movimento" no aparelho vê só o sol, as ondas e a plaquinha, parados, num canto livre.
+- Para tirar o peixe, apague a linha `<script src="js/peixe.js"></script>` do fim de `index.html` e de `reservar.html`.
+
+## Barra de baixo no celular
+
+- No celular e no tablet, a barra que aparece ao rolar a página tem dois botões: "Ver cardápio" e "Guardar minha mesa" (o da reserva um pouco maior). No computador continua só o "Guardar minha mesa", porque o menu do topo já tem o cardápio.
+- A barra some no fim da página (onde já tem o botão de reservar) e na faixa das fotos que anda para o lado.
 
 ## Cardápio em PDF: celular e computador
 

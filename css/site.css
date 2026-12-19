@@ -247,6 +247,8 @@ input[type=range]:hover::-webkit-slider-thumb{transform:scale(1.12)}
 .foot a{text-decoration:none}
 .foot a:hover{color:var(--sand);text-decoration:underline}
 .foot__legal{padding-block:0 28px;font-size:var(--s-sm);color:#b8d0d4}
+/* celular: links do rodapé com área de toque confortável */
+@media (max-width:62rem){.foot__links{gap:0 22px}.foot__links a{display:inline-flex;align-items:center;min-height:44px}}
 
 /* galeria ampliada */
 dialog.lb{border:0;padding:0;background:transparent;max-width:100vw;max-height:100dvh;width:100%;height:100%;color:#fff}
@@ -261,6 +263,7 @@ dialog.lb::backdrop{background:rgba(10,30,36,.88)}
 .fab{position:fixed;right:20px;bottom:20px;z-index:60;transform:translateY(140%);transition:transform .5s var(--ease)}
 .fab.on{transform:none}
 .fab .btn{box-shadow:0 12px 28px rgba(23,67,75,.28)}
+.fab__menu{display:none}
 
 /* entradas */
 .js .rv{opacity:0;transform:translate3d(0,22px,0);transition:opacity .8s var(--ease),transform .8s var(--ease);transition-delay:var(--d,0ms)}
@@ -285,8 +288,10 @@ dialog.lb::backdrop{background:rgba(10,30,36,.88)}
   .plan__ctl>*{scroll-margin-top:calc(var(--nav) + 36px + (100vw - 40px)*.5)}
   .spaces,.dishes{grid-template-columns:1fr 1fr}
   .why{grid-template-columns:1fr}
-  .fab{left:14px;right:14px;bottom:calc(10px + env(safe-area-inset-bottom))}
-  .fab .btn{width:100%}
+  /* no celular a barra de baixo tem dois botões: o cardápio e a reserva (a reserva um pouco maior) */
+  .fab{left:12px;right:12px;bottom:calc(10px + env(safe-area-inset-bottom));display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.45fr);gap:8px}
+  .fab .btn{width:100%;padding:0 12px;font-size:clamp(15px,4.3vw,17px);white-space:nowrap}
+  .fab__menu{display:inline-flex}
   .sun{right:-10px;top:-24px}
 }
 @media (max-width:40rem){
@@ -390,6 +395,7 @@ dialog.dm::backdrop{background:rgba(10,30,36,.82)}
 .form--page{background:var(--paper)}
 .form .opt{font-weight:400;color:var(--muted)}
 .back{font-size:var(--s-sm)}
+@media (max-width:62rem){a.back{display:inline-flex;align-items:center;min-height:44px}}
 /* configurações */
 .adm{padding:calc(var(--nav) + 28px) 0 96px}
 .adm h1{font-size:var(--s-h2)}
