@@ -1,10 +1,12 @@
 /* O peixe da Cumbuco Beach (mascote do site).
    De vez em quando, num canto livre da tela, as ondas e o sol da logo sobem, o peixe salta e mergulha,
-   e do espirro da água sobe a plaquinha (Ver cardápio ou Reservar), que é um link.
-   Também dá pulinhos na borda de títulos e botões (a borda vira a linha da água); quando ele mergulha, a plaquinha sobe
-   do espirro ali mesmo e fica uns segundos. Salta também por cima do "Vem pra cá!".
-   No celular, também salta de dentro da barra de baixo e mergulha no outro botão (quase sempre no "Ver cardápio"),
-   e uma plaquinha pequena sobe logo acima da barra por uns 3 segundos.
+   e do espirro da água sobe a plaquinha "Ver cardápio", que é um link.
+   Também dá pulinhos na borda de títulos e botões (a borda vira a linha da água): sobem as ondas, o sol nasce atrás delas,
+   o peixe salta e, quando ele mergulha, a plaquinha sobe do espirro ali mesmo e fica uns segundos.
+   Salta também por cima do "Vem pra cá!".
+   No celular, também salta da barra de baixo: as ondas e o sol aparecem em cima dela, o peixe sai do "Guardar minha mesa",
+   mergulha no "Ver cardápio" e a plaquinha sobe logo acima da barra por uns 3 segundos.
+   Ele sempre sai da água de cabeça para cima e mergulha de cabeça para baixo.
    Só aparece onde não cobre textos nem fotos. O "x" fecha o peixe até o fim da visita.
    Quem pede menos movimento no aparelho vê só o sol, as ondas e a plaquinha, parados, num canto livre. */
 (function(){
@@ -14,7 +16,6 @@
 
   var CB=window.CB||{}, T=CB.T||function(s){return s};
   var calmo=!!(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches);
-  var RESERVA=/reservar\.html/.test(location.pathname);
   var DIR='img/peixe/', IM={}, faltam=4;
   [['peixe','peixe.webp'],['ondas','ondas.png'],['disco','sol-disco.png'],['raios','sol-raios.png']].forEach(function(p){
     var i=new Image(); i.decoding='async'; i.onload=function(){if(--faltam===0)comeca()}; i.src=DIR+p[1]; IM[p[0]]=i;
@@ -49,10 +50,13 @@
   }
   /* um salto: sai da água em x0, faz o arco de altura h e mergulha em x1 (u vai de 0 a 1) */
   function salto(u,x0,x1,yAgua,h,comp,afunda){
-    var x=x0+(x1-x0)*u, y=yAgua+comp*.23-Math.sin(u*Math.PI)*h-u*u*(afunda||0);
-    var dx=x1-x0, dy=-Math.cos(u*Math.PI)*Math.PI*h-2*u*(afunda||0), vira=dx<0?-1:1;
+    /* sai da água de cabeça para cima e mergulha de cabeça para baixo: perto da água ele anda pouco para o lado,
+       então sobe e desce quase em pé (uns 73 graus), em qualquer direção do pulo */
+    var DX=x1-x0, m=cl(1-Math.PI*h/(Math.abs(DX)*3.27),0,.6), w=u*(1-m)+m*(1-Math.cos(u*Math.PI))/2;
+    var x=x0+DX*w, y=yAgua+comp*.23-Math.sin(u*Math.PI)*h-u*u*(afunda||0);
+    var dx=DX*((1-m)+m*Math.PI/2*Math.sin(u*Math.PI)), dy=-Math.cos(u*Math.PI)*Math.PI*h-2*u*(afunda||0), vira=DX<0?-1:1;
     var saida=1-fase(u,0,.32), entrada=fase(u,.62,1), k=comp/COMP;
-    return {x:x,y:y,ang:Math.atan2(dy*vira,Math.abs(dx))*vira,vira:vira,comp:comp,agua:null,
+    return {x:x,y:y,ang:Math.atan2(dy,Math.abs(dx))*vira,vira:vira,comp:comp,agua:null,
       onda:(46*saida*saida+30*entrada+9)*1.15/k*k, freq:3.4-1.2*Math.sin(u*Math.PI), arco:(Math.sin(u*Math.PI)*70-entrada*30)*.77};
   }
   /* espirro de água: gotas e uma coroa de espuma na linha da água */
@@ -87,6 +91,20 @@
     }
     ctx.restore();
   }
+
+  /* o sol da logo atrás de uma faixa de ondas: ax é o meio do sol, wTop o alto das ondas já em pé, e a escala das ondas,
+     fS o tamanho do sol em relação à logo, yLinha a linha da água (abaixo dela o sol não aparece), solY quanto ele ainda está afundado */
+  function solAtras(ctx,ax,wTop,e,fS,yLinha,solY,raios,t){
+    var k=e*fS, ay=wTop+(SOL[1]-POS.ondas[1])*k+solY;
+    ctx.save(); ctx.beginPath(); ctx.rect(-1e4,-1e4,2e4,yLinha+1e4); ctx.clip();
+    if(raios>0){ctx.save();ctx.globalAlpha=raios;ctx.translate(ax,ay);ctx.rotate(Math.sin(t*.9)*.045);var sc=k*(.75+.25*raios);ctx.scale(sc,sc);
+      ctx.drawImage(IM.raios,POS.raios[0]-SOL[0],POS.raios[1]-SOL[1]);ctx.restore()}
+    ctx.translate(ax,ay); ctx.scale(k,k); ctx.drawImage(IM.disco,POS.disco[0]-SOL[0],POS.disco[1]-SOL[1]);
+    ctx.restore();
+  }
+  /* a caixa que o sol ocupa (para conferir se o espaço está livre) */
+  function caixaSol(ax,wTop,e,fS){var k=e*fS;return {l:ax-266*k,r:ax+266*k,t:wTop-288*k,b:wTop}}
+  var SOLX=SOL[0]-POS.ondas[0];
 
   /* ===== estilos ===== */
   var css=document.createElement('style');
@@ -172,13 +190,8 @@
   }
   function cantoLivre(lado){var A=areas(lado);return A.y>navH()+8&&livre(A.cena)&&(calmo||livre(A.salto))}
 
-  /* qual plaquinha mostrar: na página de reserva e perto do cardápio, a outra opção */
-  function oferta(){
-    if(RESERVA)return {txt:'Ver cardápio',href:'cardapio.html',aria:'Abrir cardápio'};
-    var meio=innerHeight/2, ids=['cardapio','ambientes','seu-dia'];
-    for(var i=0;i<ids.length;i++){var el=document.getElementById(ids[i]);if(!el)continue;var r=el.getBoundingClientRect();if(r.top<meio&&r.bottom>meio)return {txt:'Reservar',href:'reservar.html',aria:'Reservar'}}
-    return {txt:'Ver cardápio',href:'cardapio.html',aria:'Abrir cardápio'};
-  }
+  /* a plaquinha é sempre a do cardápio */
+  function oferta(){return {txt:'Ver cardápio',href:'cardapio.html',aria:'Abrir cardápio'}}
 
   /* ===== cena completa no canto ===== */
   function estadoCanto(t,fim){
@@ -318,13 +331,18 @@
       if(!livre({l:x0-comp*.3,r:x1+comp*.3,t:g.y-ondaH,b:g.y-1},el))return;
       for(var k=1;k<8;k++){var u=k/8,cx2=x0+span*u,cy2=g.y-ondaH*.45-Math.sin(u*Math.PI)*h;
         if(!livre({l:cx2-comp*.45,r:cx2+comp*.45,t:cy2-comp*.3,b:Math.min(g.y-1,cy2+comp*.3)},el))return}
+      /* o sol no meio das ondas: no tamanho da logo ou um pouco menor, se couber */
+      var e=(span+comp*.5)/730, ax=x0-comp*.25+SOLX*e, wTop=g.y-ondaH, fS=0;
+      [1,.82,.66].some(function(f){var S=caixaSol(ax,wTop,e,f);if(S.t>topoMin&&livre(S,el)){fS=f;return true}});
+      if(fS)R.t=Math.min(R.t,caixaSol(ax,wTop,e,fS).t-4);
       /* onde a plaquinha cabe: no fim do salto (para a direita) ou no começo (para a esquerda) */
       var dirs=[1,-1].filter(function(dd){var xb=dd>0?x1:x0,P={l:xb-pwP/2-6,r:xb+pwP/2+6,t:g.y-ondaH*.5-phP-16,b:g.y-1};
         return P.l>4&&P.r<vw-4&&P.t>topoMin&&livre(P,el)});
-      lista.push({el:el,x0:x0,x1:x1,y:g.y,h:h,comp:comp,ondaH:ondaH,R:R,dir:dirs.length?dirs[Math.floor(Math.random()*dirs.length)]:(Math.random()<.5?1:-1),placa:dirs.length>0});
+      lista.push({el:el,x0:x0,x1:x1,y:g.y,h:h,comp:comp,ondaH:ondaH,R:R,fS:fS,dir:dirs.length?dirs[Math.floor(Math.random()*dirs.length)]:(Math.random()<.5?1:-1),placa:dirs.length>0});
     });
     if(!lista.length)return null;
-    var comPlaca=lista.filter(function(c){return c.placa}), de=comPlaca.length?comPlaca:lista;
+    /* primeiro onde cabem o sol e a plaquinha; depois onde cabe um dos dois */
+    var nota=function(c){return (c.fS?2:0)+(c.placa?1:0)}, mx=Math.max.apply(null,lista.map(nota)), de=lista.filter(function(c){return nota(c)===mx});
     return de[Math.floor(Math.random()*de.length)];
   }
   function pulo(){
@@ -338,21 +356,27 @@
     document.body.appendChild(c);
     var pl=p.placa?novaPlaca(oferta(),false):null, sx0=scrollX, sy0=scrollY;
     var ctx=c.getContext('2d'), ini=null, ult=null, pausa=0, yA=p.y-Tp, ondaW=(p.x1-p.x0)+p.comp*.5, ondaX=Math.min(p.x0,p.x1)-p.comp*.25-L;
-    var fica=curtoTela()?4.2:5, sai1=pl?1.6+fica:1.75, fimT=pl?sai1+1.1:2.25, aguaPl=p.y-p.ondaH*.5;
+    var fica=curtoTela()?4.2:5, sai1=pl?2.35+fica:2.6, fimT=sai1+1.1, aguaPl=p.y-p.ondaH*.5;
+    var e=ondaW/730, axS=ondaX+SOLX*e, wTop=yA-p.ondaH, solH=p.ondaH+300*e*(p.fS||1), D=.75;  /* D: o peixe espera as ondas e o sol */
     function quadro(agora){
       if(!ok(t)){c.remove();if(pl)pl.remove();return}
       if(ini==null)ini=agora;
-      if(pl&&pl._segura&&ult!=null&&(agora-ini-pausa)/1000>2.3)pausa+=agora-ult;
+      if(pl&&pl._segura&&ult!=null&&(agora-ini-pausa)/1000>3.1)pausa+=agora-ult;
       ult=agora;
       var tt=(agora-ini-pausa)/1000;
       ctx.setTransform(d,0,0,d,0,0); ctx.clearRect(0,0,W,H);
-      var aparece=sai(fase(tt,0,.35))*(1-fase(tt,sai1+.45,sai1+.95));
-      var u=fase(tt,.3,1.55);
+      var aparece=sai(fase(tt,0,.45))*(1-fase(tt,sai1+.45,sai1+.95));
+      if(p.fS){
+        var solY=(1-sai(fase(tt,.3,1.1)))*solH+entra(fase(tt,sai1+.05,sai1+.75))*solH;
+        var raios=sai(fase(tt,.6,1.25))*(1-fase(tt,sai1,sai1+.5));
+        if(solY<solH)solAtras(ctx,axS,wTop,e,p.fS,yA,solY,raios,tt);
+      }
+      var u=fase(tt,.3+D,1.55+D);
       if(u>0&&u<1){var f=salto(u,xA-L,xB-L,yA-p.ondaH*.45,p.h,p.comp,p.h*.1);f.agua=yA-p.ondaH*.45;desenhaPeixe(ctx,f,tt)}
-      espirro(ctx,fase(tt,.3,.95),xA-L,yA-p.ondaH*.5,p.comp/COMP*.55);
-      espirro(ctx,fase(tt,1.4,2.2),xB-L,yA-p.ondaH*.5,p.comp/COMP*.85);
+      espirro(ctx,fase(tt,.3+D,.95+D),xA-L,yA-p.ondaH*.5,p.comp/COMP*.55);
+      espirro(ctx,fase(tt,1.4+D,2.2+D),xB-L,yA-p.ondaH*.5,p.comp/COMP*.85);
       if(pl){
-        var sp=mola(fase(tt,1.5,2.2))*(1-entra(fase(tt,sai1,sai1+.6)));
+        var sp=mola(fase(tt,1.5+D,2.2+D))*(1-entra(fase(tt,sai1,sai1+.6)));
         posPlaca(pl,xB,aguaPl,sp,tt,sx0,sy0);
         espirro(ctx,fase(tt,sai1+.25,sai1+.9),xB-L,yA-p.ondaH*.5,p.comp/COMP*.5);
       }
@@ -372,37 +396,46 @@
     var r=fab.getBoundingClientRect(); if(r.top>innerHeight-20||r.bottom>innerHeight+4)return null;
     return bs;
   }
-  var nBarra=0;
   function puloBarra(){
     var bs=barraNaTela(); if(!bs)return false;
-    /* na maioria das vezes ele cai no "Ver cardápio"; às vezes no "Guardar minha mesa" */
-    var de=(nBarra++%3===2)?0:1, para=1-de, ra=bs[de].getBoundingClientRect(), rb=bs[para].getBoundingClientRect();
+    /* ele sai do "Guardar minha mesa" e mergulha sempre no "Ver cardápio" */
+    var de=1, para=0;
+    var ra=bs[de].getBoundingClientRect(), rb=bs[para].getBoundingClientRect();
     var xA=ra.left+ra.width*(de===1?.3:.7), xB=rb.left+rb.width*(para===0?.62:.38), agua=Math.min(ra.top,rb.top)+5;
     var comp=74, h=Math.min(98,innerHeight*.13);
+    /* a faixa das ondas em cima da barra, com o sol no meio, entre os dois botões */
+    var ondaW=Math.abs(xB-xA)+comp*.5, ondaH=ondaW*85/730, ondaXv=Math.min(xA,xB)-comp*.25, e=ondaW/730, fS=.85;
+    var wTopV=agua-ondaH, solTopo=caixaSol(0,wTopV,e,fS).t;
     var t=++tok; ocupado=true;
     var c=document.createElement('canvas'); c.className='px-pulo'; c.setAttribute('aria-hidden','true');
-    var L=Math.min(xA,xB)-comp, Tp=agua-h-comp*.8, W=Math.abs(xB-xA)+comp*2, H=agua-Tp+comp*.5, d=Math.min(2,devicePixelRatio||1);
+    var L=Math.min(xA,xB)-comp, Tp=Math.min(agua-ondaH*.45-h-comp*.8,solTopo-4), W=Math.abs(xB-xA)+comp*2, H=agua-Tp+comp*.5, d=Math.min(2,devicePixelRatio||1);
     c.width=Math.round(W*d); c.height=Math.round(H*d); c.style.width=W+'px'; c.style.height=H+'px';
     c.style.position='fixed'; c.style.zIndex='61'; c.style.transform='translate('+L+'px,'+Tp+'px)';
     document.body.appendChild(c);
-    var of=para===0?{txt:'Ver cardápio',href:'cardapio.html',aria:'Abrir cardápio'}:{txt:'Reservar',href:'reservar.html',aria:'Reservar'};
-    var pl=novaPlaca(of,true);
-    var ctx=c.getContext('2d'), ini=null, ult=null, pausa=0, yA=agua-Tp, pulou=false, sai1=4.3, fimT=5.2;
+    var pl=novaPlaca(oferta(),true);
+    var D=1, ctx=c.getContext('2d'), ini=null, ult=null, pausa=0, yA=agua-Tp, yW=yA-ondaH*.45, pulou=false, sai1=4.3+D, fimT=sai1+1.1;
+    var oX=ondaXv-L, axS=oX+SOLX*e, wTop=yA-ondaH, solH=ondaH+300*e*fS;
     function quadro(agora){
       if(!ok(t)){c.remove();pl.remove();return}
       if(ini==null)ini=agora;
-      if(pl._segura&&ult!=null&&(agora-ini-pausa)/1000>2.1)pausa+=agora-ult;
+      if(pl._segura&&ult!=null&&(agora-ini-pausa)/1000>2.1+D)pausa+=agora-ult;
       ult=agora;
       var tt=(agora-ini-pausa)/1000;
       ctx.setTransform(d,0,0,d,0,0); ctx.clearRect(0,0,W,H);
-      var u=fase(tt,.05,1.35);
-      if(u>0&&u<1){var f=salto(u,xA-L,xB-L,yA,h,comp,8);f.agua=yA;desenhaPeixe(ctx,f,tt)}
-      espirro(ctx,fase(tt,.05,.7),xA-L,yA,comp/COMP*.5);
-      espirro(ctx,fase(tt,1.2,2),xB-L,yA,comp/COMP*.8);
-      espirro(ctx,fase(tt,sai1+.2,sai1+.85),xB-L,yA,comp/COMP*.45);
-      if(!pulou&&tt>1.25&&bs[para].animate){pulou=true;
+      /* primeiro as ondas, depois o sol nasce atrás delas, e só então o peixe pula */
+      var aparece=sai(fase(tt,0,.45))*(1-fase(tt,sai1+.45,sai1+.95));
+      var solY=(1-sai(fase(tt,.3,1.1)))*solH+entra(fase(tt,sai1+.05,sai1+.75))*solH;
+      var raios=sai(fase(tt,.6,1.25))*(1-fase(tt,sai1,sai1+.5));
+      if(solY<solH)solAtras(ctx,axS,wTop,e,fS,yA,solY,raios,tt);
+      var u=fase(tt,.05+D,1.35+D);
+      if(u>0&&u<1){var f=salto(u,xA-L,xB-L,yW,h,comp,8);f.agua=yW;desenhaPeixe(ctx,f,tt)}
+      espirro(ctx,fase(tt,.05+D,.7+D),xA-L,yW,comp/COMP*.5);
+      espirro(ctx,fase(tt,1.2+D,2+D),xB-L,yW,comp/COMP*.8);
+      espirro(ctx,fase(tt,sai1+.2,sai1+.85),xB-L,yW,comp/COMP*.45);
+      if(aparece>0){ctx.save();ctx.beginPath();ctx.rect(0,0,W,yA);ctx.clip();desenhaOndas(ctx,oX,yA-ondaH*aparece,ondaW,tt,aparece);ctx.restore()}
+      if(!pulou&&tt>1.25+D&&bs[para].animate){pulou=true;
         bs[para].animate([{transform:'translateY(0) scale(1)'},{transform:'translateY(-7px) scale(1.05)'},{transform:'translateY(0) scale(1)'}],{duration:520,easing:'cubic-bezier(.3,1.6,.5,1)'})}
-      posPlaca(pl,xB,agua-2,mola(fase(tt,1.3,1.95))*(1-entra(fase(tt,sai1,sai1+.55))),tt);
+      posPlaca(pl,xB,agua-ondaH*.5,mola(fase(tt,1.3+D,1.95+D))*(1-entra(fase(tt,sai1,sai1+.55))),tt);
       if(tt>fimT){c.remove();pl.remove();ocupado=false;return}
       raf=requestAnimationFrame(quadro);
     }
