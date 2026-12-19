@@ -1,8 +1,10 @@
 /* O peixe da Cumbuco Beach (mascote do site).
    De vez em quando, num canto livre da tela, as ondas e o sol da logo sobem, o peixe salta e mergulha,
    e do espirro da água sobe a plaquinha (Ver cardápio ou Reservar), que é um link.
-   Também dá pulinhos na borda de títulos e botões (a borda vira a linha da água) e salta por cima do "Vem pra cá!".
-   No celular, também salta de dentro da barra de baixo e mergulha no outro botão (quase sempre no "Ver cardápio").
+   Também dá pulinhos na borda de títulos e botões (a borda vira a linha da água); quando ele mergulha, a plaquinha sobe
+   do espirro ali mesmo e fica uns segundos. Salta também por cima do "Vem pra cá!".
+   No celular, também salta de dentro da barra de baixo e mergulha no outro botão (quase sempre no "Ver cardápio"),
+   e uma plaquinha pequena sobe logo acima da barra por uns 3 segundos.
    Só aparece onde não cobre textos nem fotos. O "x" fecha o peixe até o fim da visita.
    Quem pede menos movimento no aparelho vê só o sol, as ondas e a plaquinha, parados, num canto livre. */
 (function(){
@@ -101,7 +103,8 @@
     '.px-x svg{width:12px;height:12px}.px-x:focus-visible{outline:3px solid #C4401F;outline-offset:2px}'+
     '.px.com-x .px-x{opacity:1;visibility:visible}'+
     '.px-pulo{position:absolute;left:0;top:0;z-index:40;pointer-events:none}'+
-    '@media (max-width:992px){.px{--px-w:250px;--px-fs:15px}}@media (max-width:400px){.px{--px-w:220px;--px-fs:14px}}'+
+    '.px-solta{z-index:41;--px-fs:15px}.px-solta.fixa{position:fixed;z-index:62}'+
+    '@media (max-width:992px){.px{--px-w:250px;--px-fs:15px}.px-solta{--px-fs:14px}}@media (max-width:400px){.px{--px-w:220px;--px-fs:14px}}'+
     '@media print{.px,.px-pulo{display:none}}';
   document.head.appendChild(css);
 
@@ -227,6 +230,25 @@
     bx.style.top=((-10-BOX[1])*A.k-4).toFixed(1)+'px';
     return s;
   }
+  /* plaquinha que sobe do espirro nos pulinhos e na barra de baixo (fora da cena do canto) */
+  function novaPlaca(of,fixa){
+    var a=document.createElement('a'); a.className='px-placa px-solta'+(fixa?' fixa':''); a.href=of.href;
+    a.setAttribute('aria-label',T(of.aria)); a.innerHTML='<img src="'+DIR+'sol-mini.png" alt=""><span></span>';
+    a.querySelector('span').textContent=T(of.txt); a.style.visibility='hidden'; a._segura=false;
+    a.addEventListener('pointerenter',function(){a._segura=true}); a.addEventListener('pointerleave',function(){a._segura=false});
+    a.addEventListener('focus',function(){a._segura=true}); a.addEventListener('blur',function(){a._segura=false});
+    document.body.appendChild(a); return a;
+  }
+  /* põe a plaquinha com o meio em x, saindo da linha da água y (coordenadas da tela); ox/oy: rolagem de quando o pulo começou; s: 0 escondida, 1 em pé */
+  function posPlaca(a,x,y,s,t,ox,oy){
+    if(s<=0){a.style.visibility='hidden';return}
+    var pw=a.offsetWidth, ph=a.offsetHeight, top=y+4-(ph+10)*s, corte=Math.max(0,top+ph-y), rot=Math.sin(t*1.6)*2.2;
+    var xl=Math.max(6,Math.min(document.documentElement.clientWidth-pw-6,x-pw/2));
+    a.style.visibility=corte>=ph-1?'hidden':'visible';
+    a.style.transform='translate('+(xl+(ox||0)).toFixed(1)+'px,'+(top+(oy||0)).toFixed(1)+'px) rotate('+rot.toFixed(2)+'deg)';
+    a.style.clipPath=corte>0?'inset(-12px -12px '+corte.toFixed(1)+'px -12px)':'';
+  }
+  function tiraSoltas(){[].forEach.call(document.querySelectorAll('.px-pulo,.px-solta'),function(c){c.remove()})}
   var segura=false;
   placa.addEventListener('pointerenter',function(){segura=true});
   placa.addEventListener('pointerleave',function(){segura=false});
@@ -282,7 +304,7 @@
   }
   function preso(el){for(var e=el;e&&e!==document.body;e=e.parentElement)if(getComputedStyle(e).position==='fixed')return true;return false}
   function achaPulo(){
-    var vh=innerHeight, vw=innerWidth, topoMin=navH()+10, lista=[], curto=vw<=992;
+    var vh=innerHeight, vw=innerWidth, topoMin=navH()+10, lista=[], curto=vw<=992, pwP=curto?150:172, phP=curto?38:42;
     [].forEach.call(document.querySelectorAll(PISOS),function(el){
       if(el===ultPulo||!el.offsetParent||el.closest('nav,header,.px,#fab,#vem')||preso(el))return;
       var r=el.getBoundingClientRect(); if(r.bottom<0||r.top>vh||r.width<60)return;
@@ -296,38 +318,52 @@
       if(!livre({l:x0-comp*.3,r:x1+comp*.3,t:g.y-ondaH,b:g.y-1},el))return;
       for(var k=1;k<8;k++){var u=k/8,cx2=x0+span*u,cy2=g.y-ondaH*.45-Math.sin(u*Math.PI)*h;
         if(!livre({l:cx2-comp*.45,r:cx2+comp*.45,t:cy2-comp*.3,b:Math.min(g.y-1,cy2+comp*.3)},el))return}
-      lista.push({el:el,x0:x0,x1:x1,y:g.y,h:h,comp:comp,ondaH:ondaH,R:R});
+      /* onde a plaquinha cabe: no fim do salto (para a direita) ou no começo (para a esquerda) */
+      var dirs=[1,-1].filter(function(dd){var xb=dd>0?x1:x0,P={l:xb-pwP/2-6,r:xb+pwP/2+6,t:g.y-ondaH*.5-phP-16,b:g.y-1};
+        return P.l>4&&P.r<vw-4&&P.t>topoMin&&livre(P,el)});
+      lista.push({el:el,x0:x0,x1:x1,y:g.y,h:h,comp:comp,ondaH:ondaH,R:R,dir:dirs.length?dirs[Math.floor(Math.random()*dirs.length)]:(Math.random()<.5?1:-1),placa:dirs.length>0});
     });
     if(!lista.length)return null;
-    return lista[Math.floor(Math.random()*lista.length)];
+    var comPlaca=lista.filter(function(c){return c.placa}), de=comPlaca.length?comPlaca:lista;
+    return de[Math.floor(Math.random()*de.length)];
   }
   function pulo(){
     var p=achaPulo(); if(!p)return false;
     var t=++tok; ocupado=true; ultPulo=p.el;
-    var dir=Math.random()<.5?1:-1, xA=dir>0?p.x0:p.x1, xB=dir>0?p.x1:p.x0;
+    var dir=p.dir, xA=dir>0?p.x0:p.x1, xB=dir>0?p.x1:p.x0;
     var c=document.createElement('canvas'); c.className='px-pulo'; c.setAttribute('aria-hidden','true');
     var pad=p.comp*.7, L=p.R.l-pad, Tp=p.R.t-pad, W=p.R.r-p.R.l+pad*2, H=p.R.b-p.R.t+pad+8, d=Math.min(2,devicePixelRatio||1);
     c.width=Math.round(W*d); c.height=Math.round(H*d); c.style.width=W+'px'; c.style.height=H+'px';
     c.style.transform='translate('+(L+scrollX)+'px,'+(Tp+scrollY)+'px)';
     document.body.appendChild(c);
-    var ctx=c.getContext('2d'), ini=null, yA=p.y-Tp, ondaW=(p.x1-p.x0)+p.comp*.5, ondaX=Math.min(p.x0,p.x1)-p.comp*.25-L;
+    var pl=p.placa?novaPlaca(oferta(),false):null, sx0=scrollX, sy0=scrollY;
+    var ctx=c.getContext('2d'), ini=null, ult=null, pausa=0, yA=p.y-Tp, ondaW=(p.x1-p.x0)+p.comp*.5, ondaX=Math.min(p.x0,p.x1)-p.comp*.25-L;
+    var fica=curtoTela()?4.2:5, sai1=pl?1.6+fica:1.75, fimT=pl?sai1+1.1:2.25, aguaPl=p.y-p.ondaH*.5;
     function quadro(agora){
-      if(!ok(t)){c.remove();return}
+      if(!ok(t)){c.remove();if(pl)pl.remove();return}
       if(ini==null)ini=agora;
-      var tt=(agora-ini)/1000;
+      if(pl&&pl._segura&&ult!=null&&(agora-ini-pausa)/1000>2.3)pausa+=agora-ult;
+      ult=agora;
+      var tt=(agora-ini-pausa)/1000;
       ctx.setTransform(d,0,0,d,0,0); ctx.clearRect(0,0,W,H);
-      var aparece=sai(fase(tt,0,.35))*(1-fase(tt,1.75,2.2));
+      var aparece=sai(fase(tt,0,.35))*(1-fase(tt,sai1+.45,sai1+.95));
       var u=fase(tt,.3,1.55);
       if(u>0&&u<1){var f=salto(u,xA-L,xB-L,yA-p.ondaH*.45,p.h,p.comp,p.h*.1);f.agua=yA-p.ondaH*.45;desenhaPeixe(ctx,f,tt)}
       espirro(ctx,fase(tt,.3,.95),xA-L,yA-p.ondaH*.5,p.comp/COMP*.55);
       espirro(ctx,fase(tt,1.4,2.2),xB-L,yA-p.ondaH*.5,p.comp/COMP*.85);
+      if(pl){
+        var sp=mola(fase(tt,1.5,2.2))*(1-entra(fase(tt,sai1,sai1+.6)));
+        posPlaca(pl,xB,aguaPl,sp,tt,sx0,sy0);
+        espirro(ctx,fase(tt,sai1+.25,sai1+.9),xB-L,yA-p.ondaH*.5,p.comp/COMP*.5);
+      }
       if(aparece>0){ctx.save();ctx.beginPath();ctx.rect(0,0,W,yA);ctx.clip();desenhaOndas(ctx,ondaX,yA-p.ondaH*aparece,ondaW,tt,aparece);ctx.restore()}
-      if(tt>2.25){c.remove();ocupado=false;return}
+      if(tt>fimT){c.remove();if(pl)pl.remove();ocupado=false;return}
       raf=requestAnimationFrame(quadro);
     }
     raf=requestAnimationFrame(quadro);
     return true;
   }
+  function curtoTela(){return innerWidth<=992}
 
   /* ===== celular: o peixe salta de dentro da barra de baixo e mergulha no outro botão ===== */
   function barraNaTela(){
@@ -349,19 +385,25 @@
     c.width=Math.round(W*d); c.height=Math.round(H*d); c.style.width=W+'px'; c.style.height=H+'px';
     c.style.position='fixed'; c.style.zIndex='61'; c.style.transform='translate('+L+'px,'+Tp+'px)';
     document.body.appendChild(c);
-    var ctx=c.getContext('2d'), ini=null, yA=agua-Tp, pulou=false;
+    var of=para===0?{txt:'Ver cardápio',href:'cardapio.html',aria:'Abrir cardápio'}:{txt:'Reservar',href:'reservar.html',aria:'Reservar'};
+    var pl=novaPlaca(of,true);
+    var ctx=c.getContext('2d'), ini=null, ult=null, pausa=0, yA=agua-Tp, pulou=false, sai1=4.3, fimT=5.2;
     function quadro(agora){
-      if(!ok(t)){c.remove();return}
+      if(!ok(t)){c.remove();pl.remove();return}
       if(ini==null)ini=agora;
-      var tt=(agora-ini)/1000;
+      if(pl._segura&&ult!=null&&(agora-ini-pausa)/1000>2.1)pausa+=agora-ult;
+      ult=agora;
+      var tt=(agora-ini-pausa)/1000;
       ctx.setTransform(d,0,0,d,0,0); ctx.clearRect(0,0,W,H);
       var u=fase(tt,.05,1.35);
       if(u>0&&u<1){var f=salto(u,xA-L,xB-L,yA,h,comp,8);f.agua=yA;desenhaPeixe(ctx,f,tt)}
       espirro(ctx,fase(tt,.05,.7),xA-L,yA,comp/COMP*.5);
       espirro(ctx,fase(tt,1.2,2),xB-L,yA,comp/COMP*.8);
+      espirro(ctx,fase(tt,sai1+.2,sai1+.85),xB-L,yA,comp/COMP*.45);
       if(!pulou&&tt>1.25&&bs[para].animate){pulou=true;
         bs[para].animate([{transform:'translateY(0) scale(1)'},{transform:'translateY(-7px) scale(1.05)'},{transform:'translateY(0) scale(1)'}],{duration:520,easing:'cubic-bezier(.3,1.6,.5,1)'})}
-      if(tt>2.05){c.remove();ocupado=false;return}
+      posPlaca(pl,xB,agua-2,mola(fase(tt,1.3,1.95))*(1-entra(fase(tt,sai1,sai1+.55))),tt);
+      if(tt>fimT){c.remove();pl.remove();ocupado=false;return}
       raf=requestAnimationFrame(quadro);
     }
     raf=requestAnimationFrame(quadro);
@@ -416,7 +458,7 @@
       if(!livre(A.cena)){tok++;cancelAnimationFrame(raf);cx.classList.add('px-fora');cx.classList.remove('com-x');placa.style.visibility='hidden';ocupado=false;proxima=Date.now()+8000}
     }
     /* pulinho em andamento: com a página andando muito, termina */
-    if(ocupado&&cx.classList.contains('px-fora')&&Math.abs(scrollY-y0)>60&&!document.querySelector('.px-pulo[style*=fixed]')){tok++;[].forEach.call(document.querySelectorAll('.px-pulo'),function(c){c.remove()});ocupado=false}
+    if(ocupado&&cx.classList.contains('px-fora')&&Math.abs(scrollY-y0)>60&&!document.querySelector('.px-pulo[style*=fixed]')){tok++;tiraSoltas();ocupado=false}
   },{passive:true});
   addEventListener('resize',function(){obsCache=null;if(calmo)cantoParado()});
 
@@ -427,7 +469,7 @@
     var cel=innerWidth<=992, lista=cel?seqCel:seq, quer=lista[nSeq%lista.length], feito=null;
     var faz={canto:canto,pulo:pulo,barra:puloBarra}, ordem=[quer].concat(['canto','pulo','barra'].filter(function(k){return k!==quer}));
     for(var i=0;i<ordem.length&&!feito;i++){if(ordem[i]==='barra'&&!cel)continue;if(faz[ordem[i]]())feito=ordem[i]}
-    if(feito){nSeq++;proxima=Date.now()+(feito==='canto'?24000:feito==='barra'?20000:16000)+Math.random()*9000}
+    if(feito){nSeq++;proxima=Date.now()+(feito==='canto'?24000:feito==='barra'?22000:18000)+Math.random()*9000}
     else proxima=Date.now()+2500;
   }
 
@@ -435,7 +477,7 @@
     e.preventDefault(); fechado=true; tok++; cancelAnimationFrame(raf);
     try{sessionStorage.setItem('px_fechado','1')}catch(er){}
     cx.classList.add('px-fora'); cx.classList.remove('com-x');
-    [].forEach.call(document.querySelectorAll('.px-pulo'),function(c){c.remove()});
+    tiraSoltas();
     setTimeout(function(){if(cx.parentNode)cx.parentNode.removeChild(cx)},400);
   });
 
