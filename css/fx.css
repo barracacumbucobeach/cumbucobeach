@@ -119,7 +119,8 @@ body:not(.ready) .hero__text>*:not(h1),body:not(.ready) .mosaic figure,body:not(
 .wave{position:absolute;left:0;bottom:100%;width:200%;height:clamp(30px,5vw,70px);fill:var(--deep);animation:waveX 9s linear infinite;margin-bottom:-1px}
 @keyframes waveX{to{transform:translateX(-25%)}}
 #chegar{padding-bottom:clamp(110px,14vw,190px)}
-#vem{font-size:clamp(3.4rem,2rem + 9vw,8.5rem);line-height:1;will-change:transform}
+#vem{font-size:clamp(3rem,1.2rem + 9vw,8.5rem);line-height:1.08;will-change:transform;text-wrap:balance}
+#vem .pal{display:inline-block;white-space:nowrap}
 #vem .ch{display:inline-block;animation:bob 2.4s ease-in-out infinite;animation-delay:calc(var(--i)*90ms)}
 @keyframes bob{50%{transform:translateY(-.09em) rotate(-2deg)}}
 .final__logo{position:relative}

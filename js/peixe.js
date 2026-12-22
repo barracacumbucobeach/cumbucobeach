@@ -3,7 +3,7 @@
    e do espirro da água sobe a plaquinha "Ver cardápio", que é um link.
    Também dá pulinhos na borda de títulos e botões (a borda vira a linha da água): sobem as ondas, o sol nasce atrás delas,
    o peixe salta e, quando ele mergulha, a plaquinha sobe do espirro ali mesmo e fica uns segundos.
-   Salta também por cima do "Vem pra cá!".
+   Salta também por cima do "O seu paraíso no Cumbuco".
    No celular, também salta da barra de baixo: as ondas e o sol aparecem em cima dela, o peixe sai do "Guardar minha mesa",
    mergulha no "Ver cardápio" e a plaquinha sobe logo acima da barra por uns 3 segundos.
    Ele sempre sai da água de cabeça para cima e mergulha de cabeça para baixo.
@@ -443,7 +443,7 @@
     return true;
   }
 
-  /* ===== "Vem pra cá!": o peixe salta de uma ponta à outra da frase ===== */
+  /* ===== "O seu paraíso no Cumbuco": o peixe salta de uma ponta à outra da primeira linha da frase ===== */
   var vem=document.getElementById('vem'), tVem=0;
   function vemNaTela(){
     if(!vem)return false; var r=vem.getBoundingClientRect();
@@ -452,8 +452,12 @@
   function pulaVem(){
     var chs=[].slice.call(vem.querySelectorAll('.ch')).filter(function(c){return /\S/.test(c.textContent.replace(/\u00a0/g,' '))});
     if(chs.length<3)return false;
-    var a=chs[0].getBoundingClientRect(), b=chs[chs.length-1].getBoundingClientRect(), vr=vem.getBoundingClientRect();
-    var hL=vr.height, comp=cl(hL*.75,56,110), agua=vr.top+hL*.55, tinta=vr.top+hL*.2;
+    /* a frase pode quebrar em duas ou três linhas: ele salta por cima da primeira, que tem só o logo acima */
+    var tops=chs.map(function(c){return c.getBoundingClientRect().top}), lim=tops[0]+chs[0].getBoundingClientRect().height*.5;
+    var linha1=chs.filter(function(c,i){return tops[i]<lim}), nL=1;
+    tops.slice().sort(function(p,q){return p-q}).forEach(function(v,i,arr){if(i&&v-arr[i-1]>chs[0].getBoundingClientRect().height*.5)nL++});
+    var a=linha1[0].getBoundingClientRect(), b=linha1[linha1.length-1].getBoundingClientRect(), vr=vem.getBoundingClientRect();
+    var hL=vr.height/nL, comp=cl(hL*.75,56,110), agua=vr.top+hL*.55, tinta=vr.top+hL*.2;
     var logo=vem.parentElement&&vem.parentElement.querySelector('.final__logo'), teto=logo?logo.getBoundingClientRect().bottom+comp*.35+6:navH()+20;
     var pico=Math.max(teto,tinta-comp*.55), h=agua-pico; if(h<comp*.42)return false;
     var x0=a.left+a.width*.3, x1=b.right-b.width*.3;

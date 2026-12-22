@@ -357,7 +357,7 @@ mark{background:#FFD873;color:inherit;border-radius:5px;padding:0 .08em}
 .fim__logo:hover img{transform:scale(1.08) rotate(-5deg)}
 .fim__logo .anel{width:116%;border-color:var(--orange);opacity:.9}
 .fim__logo .anel--2{width:132%;border-color:var(--gold);opacity:.6}
-.fim__vem{font:400 clamp(3rem,1.8rem + 7vw,7rem)/1.22 var(--f-s);color:var(--cream)}
+.fim__vem{font:400 clamp(3rem,1.8rem + 7vw,7rem)/1.22 var(--f-s);color:var(--cream);text-wrap:balance}
 .fim .fim__vem .ch,.js .ready .fim__vem .ch{opacity:1;transform:none;animation:onda-letra 2.6s ease-in-out infinite;animation-delay:calc(var(--i,0)*90ms)}
 @keyframes onda-letra{50%{translate:0 -.09em;rotate:-2deg}}
 .fim__info{display:grid;gap:4px;font-size:var(--s-b);line-height:1.5;color:#D6EAEA}

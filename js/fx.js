@@ -79,7 +79,12 @@ function init(cfg){
 
   /* fechamento: letras que ondulam e título que cresce */
   var vem=$('#vem');
-  if(vem){var t=vem.textContent;vem.textContent='';t.split('').forEach(function(c,i){var s=document.createElement('span');s.className='ch';s.style.setProperty('--i',i);s.textContent=c===' '?' ':c;vem.appendChild(s)})}
+  /* cada palavra fica inteira na mesma linha; a frase só quebra entre as palavras */
+  if(vem){var t=vem.textContent.trim(),n=0,vis=document.createElement('span'),sr=document.createElement('span');
+    sr.className='sr';sr.textContent=t;vis.setAttribute('aria-hidden','true');vem.textContent='';
+    t.split(/\s+/).forEach(function(w,k){if(k)vis.appendChild(document.createTextNode(' '));var p=document.createElement('span');p.className='pal';
+      w.split('').forEach(function(c){var s=document.createElement('span');s.className='ch';s.style.setProperty('--i',n++);s.textContent=c;p.appendChild(s)});vis.appendChild(p)});
+    vem.appendChild(sr);vem.appendChild(vis)}
 
   /* posição do mouse (para a foto que segue) */
   var cx=innerWidth/2, cy=innerHeight/2, tx2=cx, ty2=cy;

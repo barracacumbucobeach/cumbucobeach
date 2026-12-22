@@ -47,7 +47,7 @@ pt:{titulo:'Cardápio | Barraca Cumbuco Beach',cardapio:'Cardápio',
   fechar:'Fechar',n1:'1 item',nN:'{n} itens',duas:'Pratos para 2 pessoas',
   achou1:'1 item encontrado para “{q}”',achouN:'{n} itens encontrados para “{q}”',nada:'Nada encontrado para “{q}”. Tente outra palavra.',limpar:'Limpar busca',
   bil:'',brinde:'Hora de brindar',brinde_s:'Bebidas, drinks, cervejas e whiskies',faixa:['Sol','Mar','Sabor','Alegria'],
-  vem:'Vem pra cá!',horario:'Todos os dias, das 9h às 17h',whats:'Falar no WhatsApp',
+  vem:'O seu paraíso no Cumbuco',horario:'Todos os dias, das 9h às 17h',whats:'Falar no WhatsApp',
   ilus:'Imagens ilustrativas.',ilus1:'Imagem ilustrativa',topo:'Voltar ao topo',
   letra:'Tamanho da letra',letras:['Letra normal','Letra maior','Letra grande'],
   copiado:'Link copiado',share_txt:'Cardápio da Barraca Cumbuco Beach',
@@ -67,7 +67,7 @@ en:{titulo:'Menu | Barraca Cumbuco Beach',cardapio:'Menu',
   achou1:'1 item found for “{q}”',achouN:'{n} items found for “{q}”',nada:'Nothing found for “{q}”. Try another word.',limpar:'Clear search',
   bil:'In English, with the original Portuguese name under each item. Show the Portuguese name when you order.',
   brinde:'Time for a toast',brinde_s:'Drinks, cocktails, beers and whiskies',faixa:['Sun','Sea','Flavour','Joy'],
-  vem:'Come on over!',horario:'Every day, 9 am to 5 pm',whats:'Message us on WhatsApp',
+  vem:'Your paradise in Cumbuco',horario:'Every day, 9 am to 5 pm',whats:'Message us on WhatsApp',
   ilus:'Photos are for illustration only.',ilus1:'Illustrative photo',topo:'Back to top',
   letra:'Text size',letras:['Normal text','Larger text','Largest text'],
   copiado:'Link copied',share_txt:'Barraca Cumbuco Beach menu',
@@ -87,7 +87,7 @@ es:{titulo:'Menú | Barraca Cumbuco Beach',cardapio:'Menú',
   achou1:'1 resultado para “{q}”',achouN:'{n} resultados para “{q}”',nada:'No encontramos “{q}”. Prueba con otra palabra.',limpar:'Borrar búsqueda',
   bil:'En español, con el nombre original en portugués debajo de cada plato. Muestra el nombre en portugués al pedir.',
   brinde:'Hora de brindar',brinde_s:'Bebidas, tragos, cervezas y whiskies',faixa:['Sol','Mar','Sabor','Alegría'],
-  vem:'¡Te esperamos!',horario:'Todos los días, de 9 a 17 h',whats:'Escribir por WhatsApp',
+  vem:'Tu paraíso en Cumbuco',horario:'Todos los días, de 9 a 17 h',whats:'Escribir por WhatsApp',
   ilus:'Imágenes ilustrativas.',ilus1:'Imagen ilustrativa',topo:'Volver arriba',
   letra:'Tamaño de letra',letras:['Letra normal','Letra más grande','Letra grande'],
   copiado:'Enlace copiado',share_txt:'Menú de la Barraca Cumbuco Beach',
@@ -193,7 +193,7 @@ function build(){
   faixaT=$('.faixa__t',brinde);
 }
 
-/* letras soltas (título da capa e "Vem pra cá!") */
+/* letras soltas (título da capa e "O seu paraíso no Cumbuco") */
 function letras(e,txt){
   var i=0,h='<span class="sr">'+esc(txt)+'</span><span aria-hidden="true">';
   h+=txt.split(' ').map(function(w){
