@@ -78,10 +78,10 @@ Quem usa o aparelho com "reduzir movimento" ligado vê o site sem os efeitos.
 É a mesma página do cardápio feita em separado, agora dentro do site: mesmo visual do cardápio impresso (papel, coqueiros, mar, kites, placa e o sol da logo), com caminho de volta para o Início e botão Reservar.
 
 - Arquivos: `cardapio.html`, `css/cardapio.css`, `js/cardapio.js` e `js/dados.js`.
-- **Itens, descrições e preços** ficam em `js/dados.js`, iguais aos do PDF (96 itens). Cada linha é `["NOME", "R$ 00,00", "descrição"]`. As traduções para inglês e espanhol ficam no mesmo arquivo, em `tr`.
+- **Itens, descrições e preços** ficam em `js/dados.js`, iguais aos do cardápio oficial (100 itens, atualizado em 27/12/2026 com o `beach_cardapio_271226.pdf`). Cada linha é `["NOME", "R$ 00,00", "descrição"]`; item com dois preços (Caipifrutas com vodka nacional ou importada) usa `["NOME", [["opção", "R$ 00,00"], ["opção", "R$ 00,00"]], "descrição"]`. Um aviso da categoria (ex.: Kids, "*Exclusivo para crianças.") vai no campo `nota`. As traduções para inglês e espanhol ficam no mesmo arquivo, em `tr`.
 - Os itens são só para leitura: o pedido é feito na barraca. Só as fotos ampliam.
 - Busca (aceita sem acento e no plural), categorias que acompanham a rolagem, tamanho da letra, compartilhar, QR Code e o botão "Baixar cardápio agora" (`cardapio.pdf`).
-- `cardapio.pdf` é o mesmo cardápio em páginas do tamanho da tela do celular (19 páginas), com as fotos dos pratos e drinks (sem fotos de pessoas), botão "Reservar mesa", Instagram, endereço e "Como chegar". Ele não se atualiza sozinho: depois de mudar item ou preço em `js/dados.js`, precisa ser gerado de novo.
+- `cardapio.pdf` é o mesmo cardápio em páginas do tamanho da tela do celular (16 páginas), com as fotos dos pratos e drinks (sem fotos de pessoas), botão "Reservar mesa", Instagram, endereço e "Como chegar". Ele não se atualiza sozinho: depois de mudar item ou preço em `js/dados.js`, precisa ser gerado de novo.
 - O QR Code fica na página do cardápio e abre direto na primeira categoria (Entradas), sem passar pela capa. A página inicial não tem mais QR Code.
 - **Chamada do cardápio na página inicial** (depois dos pratos e drinks): título, a contagem de opções e as 11 partes do cardápio com o desenho de cada uma. Tocar em uma parte abre o cardápio direto nela; os botões "Ver cardápio online" e "Baixar cardápio" continuam ali. As partes e a contagem saem de `js/dados.js`, então acompanham qualquer mudança no cardápio. No computador as 11 ficam em uma linha, no tablet são 6 por linha e no celular a fileira rola de lado.
 - O idioma escolhido vale para o site inteiro. Em inglês e espanhol o nome e a descrição traduzidos ficam em destaque e o português aparece menor embaixo.
@@ -128,6 +128,8 @@ O peixe do rabo em onda substituiu o caranguejo (que era da outra empresa). Ele 
 - O botão "Baixar cardápio" escolhe sozinho: em computador (tela grande com mouse) baixa o A4; no celular e no tablet, baixa o do celular.
 - Logo abaixo das opções do topo e no rodapé fica a linha "Prefere outro formato?", que baixa o outro PDF (no computador oferece o do celular; no celular e no tablet, o A4 deitado). Assim a pessoa pode escolher.
 - Os dois são gerados a partir de `js/dados.js`; se o cardápio mudar, os dois PDFs precisam ser gerados de novo.
+- Para gerar: na pasta do site, rode `python3 -m http.server 8960` e, em outro terminal, `python3 tools/gerar-pdfs.py`. A página que monta os PDFs é `tools/pdf-cardapio.html` (`?f=cel` ou `?f=a4`); o script para com erro se algum item não couber.
+- Avisos do fim do cardápio (iguais ao cardápio de 27/12/2026): carta de vinhos, carta de sobremesas e picolés (`img/selo-sobremesas.webp`, recortado do cardápio oficial), atenção sobre ambulantes e "Programação artística… (Não cobramos 10%)".
 
 
 ## Publicação em cumbucobeach.com.br (dezembro de 2026)

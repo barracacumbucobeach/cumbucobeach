@@ -144,6 +144,11 @@ var bar=$('#bar'),capa=$('#capa'),cats=$('#cats'),sc=$('#cats-sc'),ind=$('#ind')
 var CATS=[],ITEMS=[],FOTOS=[],query='',atual=null,forcado=null,rolando=false,tmFim=0;
 
 /* ---------- montagem ---------- */
+/* preço: texto simples ou duas opções [["Vodka nacional","R$ 26,90"],["Vodka importada","R$ 32,90"]] */
+function precoHTML(p){
+  if(!Array.isArray(p))return '<span class="it__p">'+esc(p)+'</span>';
+  return '<span class="it__p it__p--2">'+p.map(function(o){return '<span class="pp"><small class="pp__r" data-op="'+esc(o[0])+'">'+esc(o[0])+'</small>'+esc(o[1])+'</span>'}).join('')+'</span>';
+}
 function secHTML(c,i,mini){
   var ic=IC[c.id]||[120,104],h='<div class="'+(mini?'':'wrap ')+'sec__g"><div class="sec__side"><header class="sec__h">';
   h+='<img class="sec__ic" src="img/ic-'+c.id+'.png" alt="" width="'+ic[0]+'" height="'+ic[1]+'" style="--w:'+ic[0]+'">';
@@ -154,8 +159,9 @@ function secHTML(c,i,mini){
     h+='<div class="pics" style="--n:'+c.fotos.length+'">'+c.fotos.map(function(f,j){
       return '<button class="pic" type="button" data-f="'+f+'" style="--i:'+j+'"><img src="'+PF+f+'.jpg" alt="" loading="lazy" decoding="async"></button>'}).join('')+'</div>';
   }
+  if(c.nota)h+='<p class="sec__nota" data-nc="'+c.id+'" data-pt="'+esc(c.nota)+'">'+esc(c.nota)+'</p>';
   h+='</div><ul class="sec__list">'+c.itens.map(function(it,j){
-    return '<li class="it" data-k="'+c.id+':'+j+'"><div class="it__row"><h3 class="it__n"></h3><span class="it__l" aria-hidden="true"></span><span class="it__p">'+esc(it[1])+'</span></div><p class="it__o" lang="pt-BR" hidden></p><p class="it__d" hidden></p><p class="it__od" lang="pt-BR" hidden></p></li>'}).join('')+'</ul></div>';
+    return '<li class="it" data-k="'+c.id+':'+j+'"><div class="it__row"><h3 class="it__n"></h3><span class="it__l" aria-hidden="true"></span>'+precoHTML(it[1])+'</div><p class="it__o" lang="pt-BR" hidden></p><p class="it__d" hidden></p><p class="it__od" lang="pt-BR" hidden></p></li>'}).join('')+'</ul></div>';
   return h;
 }
 function build(){
@@ -236,6 +242,9 @@ function paint(){
   FOTOS.forEach(function(f){f.img.alt=alt(f.id);f.btn.setAttribute('aria-label',t('ampliar')+': '+alt(f.id))});
   /* avisos: no outro idioma a tradução fica em destaque e o original menor */
   var cap=$('#selo-tr');cap.hidden=!nt;cap.textContent=nt?nt[0]:'';
+  var doce=$('#doce-tr');if(doce){doce.hidden=!(tr&&tr.doce);doce.textContent=tr&&tr.doce||''}
+  $$('[data-op]').forEach(function(e){var k=e.getAttribute('data-op');e.textContent=tr&&tr.opcoes&&tr.opcoes[k]||k});
+  $$('[data-nc]').forEach(function(e){var k=e.getAttribute('data-nc');e.textContent=tr&&tr.notasCat&&tr.notasCat[k]||e.getAttribute('data-pt')});
   [['#nota1',1,2],['#nota2',3,4]].forEach(function(a){
     var n=$(a[0]),e=$('.nota__tr',n);
     n.classList.toggle('is-tr',!!nt);e.hidden=!nt;

@@ -1,0 +1,394 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex">
+<title>Gerador dos PDFs do cardápio</title>
+<!--
+  Gera os dois PDFs do cardápio a partir de js/dados.js:
+    pdf-cardapio.html?f=cel  -> cardapio.pdf     (páginas do tamanho da tela do celular)
+    pdf-cardapio.html?f=a4   -> cardapio-a4.pdf  (A4 deitado, três colunas)
+  Quem imprime é o tools/gerar-pdfs.py (veja o LEIA-ME). Esta página não aparece no site.
+-->
+<style>
+@font-face{font-family:"Boogaloo";src:url(../fonts/boogaloo.woff2) format("woff2")}
+@font-face{font-family:"Jost";src:url(../fonts/jost.woff2) format("woff2");font-weight:300 700}
+@font-face{font-family:"Kaushan Script";src:url(../fonts/kaushan.woff2) format("woff2")}
+:root{
+  --paper:#F6DAAF;--teal:#237489;--teal-t:#1A6074;--deep:#123F4A;--ink:#23505B;--mut:#3F646C;
+  --sea:#1E6C82;--sea-d:#17586B;--sea-l:#BEDDCD;--sea-m:#A4D0C4;--red:#E63E1C;--red-t:#B62F15;--btn:#C4401F;
+  --orange:#F4881C;--green:#3F8A3A;--green-b:#4E7A34;--gold-d:#C98A2B;--cream:#FFF3D6;--sand:#EFC58A;
+  --f-d:"Boogaloo",sans-serif;--f-t:"Jost",sans-serif;--f-s:"Kaushan Script",cursive;
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{background:#888;font:400 13px/1.45 var(--f-t);color:var(--ink);-webkit-print-color-adjust:exact;print-color-adjust:exact}
+img,svg{display:block}
+h1,h2,h3,p,ul{margin:0;padding:0}
+ul{list-style:none}
+a{color:inherit;text-decoration:none}
+.pg{position:relative;width:var(--pw);height:var(--ph);overflow:hidden;background:var(--paper) url(../img/papel.jpg) 0 0/290px 190px;break-after:page;margin:0 auto 24px}
+.pg:last-child{break-after:auto}
+@media print{body{background:none}.pg{margin:0}}
+
+/* ---------- topo das páginas ---------- */
+.top{position:absolute;left:0;right:0;top:0;display:flex;align-items:center;gap:10px;padding:0 var(--px)}
+.top__logo{width:var(--logo);height:auto}
+.top__t{font:400 var(--tt)/1 var(--f-d);color:var(--teal-t);letter-spacing:.02em}
+.top__n{margin-left:auto;font:500 12px/1 var(--f-t);color:var(--teal-t);letter-spacing:.06em;white-space:nowrap}
+.linha{position:absolute;left:0;right:0;height:3px;background:rgba(26,96,116,.18)}
+.linha i{position:absolute;left:0;top:0;bottom:0;background:var(--red)}
+.linha svg{position:absolute;top:-12px;width:26px;height:26px;margin-left:-13px}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{display:inline-block;padding:5px 12px 4px;border-radius:99px;background:var(--teal);color:var(--cream);font:400 14px/1 var(--f-d);letter-spacing:.04em;text-transform:uppercase;white-space:nowrap}
+.chip--off{background:rgba(35,116,137,.13);color:var(--teal-t)}
+.a4 .top .chips{flex-wrap:nowrap;gap:5px}
+.a4 .top .chip{font-size:12.5px;padding:5px 9px 4px;letter-spacing:.03em}
+.barra{position:absolute;left:0;right:0;display:flex;align-items:center;justify-content:space-between;padding:0 var(--px);background:var(--sea)}
+.pill{padding:6px 14px 5px;border-radius:99px;background:var(--cream);color:var(--teal-t);font:400 15px/1 var(--f-d);letter-spacing:.04em;text-transform:uppercase}
+.todas{font:500 12px/1 var(--f-t);color:var(--cream);text-decoration:underline;text-underline-offset:3px}
+
+/* ---------- conteúdo ---------- */
+.area{position:absolute;left:var(--px);right:var(--px);display:flex;gap:var(--gap)}
+.col{position:relative;flex:1;min-width:0;height:100%}
+.a4 .col+.col::before{content:"";position:absolute;left:calc(var(--gap)/-2);top:0;bottom:0;border-left:2px dashed rgba(26,96,116,.2)}
+.blk{padding-bottom:var(--bb)}
+.cab{display:grid;grid-template-columns:auto 1fr;column-gap:14px;align-items:start;padding-top:4px}
+.cab__ic{width:var(--ic);height:auto;margin-top:6px}
+.cab h2{font:400 var(--h2)/.98 var(--f-d);color:var(--teal-t);letter-spacing:.015em;text-transform:uppercase}
+.brush{display:block;width:100%;max-width:230px;height:10px;margin:6px 0 8px;fill:var(--green)}
+.meta{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;font:500 13px/1 var(--f-t);color:var(--mut)}
+.tag{display:inline-flex;align-items:center;gap:7px;padding:5px 11px 5px 8px;border-radius:99px;background:rgba(255,243,214,.75);color:var(--ink);font:500 13px/1 var(--f-t)}
+.tag img{width:22px;height:auto}
+.cab__nota{margin-top:8px;font:italic 500 12.5px/1.35 var(--f-t);color:var(--teal-t)}
+.fotos{display:flex;padding:14px 0 4px 4px}
+.foto{flex:none;width:var(--fw);aspect-ratio:3/4;padding:5px;background:var(--cream);border-radius:9px;box-shadow:0 6px 14px rgba(60,40,10,.25)}
+.foto img{width:100%;height:100%;object-fit:cover;border-radius:6px}
+.foto+.foto{margin-left:calc(var(--fw)*-.18)}
+.foto:nth-child(1){rotate:-4deg}.foto:nth-child(2){rotate:3deg;translate:0 10px}.foto:nth-child(3){rotate:-2deg}
+.it__r{display:flex;align-items:baseline;gap:8px}
+.it__n{font:400 var(--in)/1.12 var(--f-d);color:var(--teal-t);letter-spacing:.015em;text-transform:uppercase}
+.it__l{flex:1;min-width:16px;border-bottom:2.5px dotted rgba(26,96,116,.5);translate:0 -.24em}
+.it__p{flex:none;font:400 var(--in)/1.12 var(--f-d);color:var(--red-t);white-space:nowrap}
+.it__p--2{display:flex;gap:12px;padding-top:12px}
+.pp{position:relative}
+.pp small{position:absolute;left:50%;bottom:100%;translate:-50% 0;font:500 9.5px/1 var(--f-t);color:var(--teal-t);white-space:nowrap}
+.it__d{margin-top:3px;font:400 var(--id)/1.42 var(--f-t);color:var(--ink)}
+.sep{height:3px;width:46%;margin:10px auto 16px;border-radius:3px;background:rgba(26,96,116,.18)}
+
+/* faixa "Hora de brindar" */
+.brinde{position:absolute;left:0;right:0;color:var(--cream);text-align:center}
+.brinde svg.borda{position:absolute;left:0;width:100%;height:18px;fill:var(--sea)}
+.brinde__in{background:var(--sea);padding:var(--bp)}
+.brinde h2{font:400 var(--bh)/1 var(--f-s)}
+.brinde p{margin-top:8px;font:400 14px/1.2 var(--f-t)}
+.brinde ul{display:flex;justify-content:center;align-items:center;gap:12px;margin-top:12px;font:400 19px/1 var(--f-d);letter-spacing:.06em}
+.brinde li+li::before{content:"";display:inline-block;width:9px;height:9px;margin-right:12px;border-radius:50%;background:var(--orange);vertical-align:2px}
+
+/* avisos */
+.selos{display:flex;justify-content:center;align-items:center;gap:14px;padding:6px 0 4px}
+.selos img.vinho{width:var(--sv);height:auto;rotate:-7deg}
+.selos img.doce{width:var(--sd);height:auto;rotate:3deg;filter:drop-shadow(0 4px 6px rgba(80,50,10,.25))}
+.nota{padding:16px 18px;border-radius:18px;background:var(--green-b);color:#fff;font:500 12.5px/1.5 var(--f-t);text-transform:uppercase}
+.nota p+p{margin-top:8px}
+
+/* arte da praia no pé das páginas */
+.praia{position:absolute;left:0;right:0;bottom:0;pointer-events:none}
+.praia .sol{position:absolute}
+.praia .mar{position:absolute;left:0;right:0;bottom:0;overflow:hidden}
+.praia .mar svg{position:absolute;left:0;bottom:0;width:100%}
+.praia .areia{position:absolute;left:0;right:0;bottom:0;background:var(--sand)}
+.praia .kite{position:absolute}
+.praia .placa{position:absolute}
+.folha{position:absolute;pointer-events:none}
+
+/* capa */
+.capa{display:flex;flex-direction:column;align-items:center;text-align:center}
+.logoBox{position:relative;display:grid;place-items:center}
+.logoBox::before{content:"";position:absolute;left:50%;top:50%;width:118%;aspect-ratio:1;translate:-50% -50%;border-radius:50%;background:rgba(255,248,232,.55)}
+.logoBox i{position:absolute;left:50%;top:50%;width:140%;aspect-ratio:1;translate:-50% -50%;border-radius:50%;border:3px dashed var(--gold-d);opacity:.55}
+.logoBox i+i{width:162%;border:2.5px dotted var(--red);opacity:.4}
+.logoBox img{position:relative;width:100%;height:auto}
+.capa h1{font:400 var(--h1)/1 var(--f-d);color:var(--teal);letter-spacing:.01em}
+.capa .chips{justify-content:center}
+.capa .chip{font-size:var(--cf);padding:8px 16px 7px}
+.btn{display:inline-block;padding:13px 30px 11px;border-radius:99px;background:var(--btn);color:var(--cream);font:400 var(--bf)/1 var(--f-d);letter-spacing:.04em;box-shadow:0 6px 14px rgba(150,50,20,.25)}
+.btn--o{background:none;border:2.5px solid var(--cream);box-shadow:none}
+.end{font:500 15px/1.6 var(--f-t);color:var(--ink)}
+.end b{display:block;font:400 26px/1.1 var(--f-d);color:var(--teal-t);letter-spacing:.03em}
+
+/* fim */
+.fim{background:var(--deep);color:var(--cream);text-align:center}
+.fim .logoBox::before{background:#F6E2BE}
+.fim .logoBox i{border-color:var(--orange);opacity:.9}
+.fim .logoBox i+i{border-color:#8a8a6a;opacity:.8}
+.vem{font:400 var(--vem)/1.08 var(--f-s);color:var(--cream)}
+.fim__b{font:400 26px/1.1 var(--f-d);letter-spacing:.03em}
+.fim__i{font:400 15px/1.7 var(--f-t);opacity:.95}
+.fim__a{display:flex;flex-wrap:wrap;justify-content:center;gap:12px}
+.fim .btn{font-size:19px;padding:11px 22px 9px;box-shadow:none}
+.cel .vem{font-size:44px}
+.site{font:400 14px/1 var(--f-t);color:var(--cream);text-decoration:underline;text-underline-offset:4px}
+.ilus{font:300 12.5px/1 var(--f-t);opacity:.75}
+
+#medir{position:absolute;left:-9999px;top:0;visibility:hidden}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<g id="raios"></g>
+<symbol id="kite" viewBox="0 0 60 70"><path d="M3 25 33 51M57 13 33 51" fill="none" stroke="rgba(18,63,74,.55)" stroke-width="1"/><path d="M3 25C10 5 38-2 57 13C42 12 20 15 3 25Z" fill="currentColor"/><path d="M34.5 53.5 30.5 61M24 64.5 40 61.5" fill="none" stroke="#123F4A" stroke-width="2.6" stroke-linecap="round"/><circle cx="35.6" cy="50.6" r="2.3" fill="#123F4A"/></symbol>
+</defs></svg>
+<div id="doc"></div>
+<div id="medir"></div>
+<script src="../js/dados.js"></script>
+<script>
+(function(){
+var C=window.CARDAPIO, D=document, F=(new URLSearchParams(location.search).get('f')||'cel')==='a4'?'a4':'cel';
+var SITE='https://cumbucobeach.com.br/',RES=SITE+'reservar.html',INSTA='https://www.instagram.com/cumbucobeachbrasil/',
+    MAPA='https://www.google.com/maps/search/?api=1&query=Barraca+Cumbuco+Beach+Av.+Central+49+Tabuba+Caucaia+CE';
+var CURTO={entradas:'Entradas',peixes:'Peixes',frutos:'Frutos do mar',carnes:'Carnes',kids:'Kids',guarnicoes:'Guarnições',bebidas:'Bebidas',drinks:'Drinks',longneck:'Long neck',cervejas:'Cervejas 600 ml',whiskies:'Whiskies'};
+var BR=['M2 13C80 5 200 2 298 5C200 8 80 12 2 15Z','M3 6C90 1 210 4 297 10C205 9 95 9 3 12Z','M2 10C70 3 190 1 298 7C215 7 110 9 4 14Z'];
+var IC={entradas:[123,103],peixes:[143,104],frutos:[115,103],carnes:[142,104],kids:[118,109],guarnicoes:[115,103],bebidas:[133,166],drinks:[120,166],longneck:[57,166],cervejas:[134,166],whiskies:[118,138]};
+var doc=D.getElementById('doc'),medir=D.getElementById('medir');
+function esc(s){return String(s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+
+/* raios do sol (os mesmos do site) */
+(function(){var g=D.getElementById('raios'),h='',i;
+  for(i=0;i<12;i++)h+='<path fill="#E74523" d="M-2.5-58.5A2.5 2.5 0 0 0 2.5-58.5L4.5-95.5A4.5 4.5 0 0 0-4.5-95.5Z" transform="rotate('+i*30+')"/>';
+  for(i=0;i<12;i++)h+='<path fill="#F78B18" d="M-1.6-59.1A1.6 1.6 0 0 0 1.6-59.1L2.5-79.5A2.5 2.5 0 0 0-2.5-79.5Z" transform="rotate('+(15+i*30)+')"/>';
+  g.innerHTML=h})();
+function sol(cls,st,meio){
+  return '<svg class="'+cls+'" style="'+st+'" viewBox="-104 -104 208 '+(meio?104:208)+'"><use href="#raios"/><circle r="50" fill="#E54A26"/></svg>';
+}
+/* ondas (mesma fórmula do site) */
+function onda(L,A,b,ph){var k=Math.round(2160/L),L2=2160/Math.max(2,Math.round(k*.62));return function(x){return b-A*Math.sin(x/L*6.28319+ph)-A*.34*Math.sin(x/L2*6.28319+1.3+ph*2)}}
+function traco(f,x0,x1,st){var d='',x;for(x=x0;x<=x1+.01;x+=st)d+=(d?'L':'M')+(+x.toFixed(1))+' '+(+f(x).toFixed(1));return d}
+function ondaSVG(cor,L,A,b,ph,h,crista){
+  var f=onda(L,A,b,ph),k=Math.round(2160/L),d='',n,x,s='<svg viewBox="0 0 2160 100" preserveAspectRatio="none" style="height:'+h+'px"><path fill="'+cor+'" d="'+traco(f,0,2160,15)+'V100H0Z"/>';
+  if(crista){for(n=0;n<k;n++){if(n%3===1)continue;x=(n+.25-ph/6.28319)*L;if(x-.22*L<0||x+.14*L>2160)continue;d+=traco(function(v){return f(v)+4.5+(n%2)*2},x-.22*L,x+.14*L,12)}
+    s+='<path d="'+d+'" fill="none" stroke="rgba(255,255,255,.75)" stroke-width="3" stroke-linecap="round" vector-effect="non-scaling-stroke"/>'}
+  return s+'</svg>';
+}
+function kite(x,b,w,cor,rot){return '<svg class="kite" style="left:'+x+';bottom:'+b+'px;width:'+w+'px;height:'+(w*70/60)+'px;color:'+cor+';rotate:'+(rot||0)+'deg"><use href="#kite"/></svg>'}
+/* arte da praia: areia, mar, sol, pipas de kitesurf e, se couber, a placa */
+function praia(h,o){
+  o=o||{};
+  var s='<div class="praia" style="height:'+h+'px">';
+  if(o.sol!==false)s+=sol('sol','left:'+(o.solX||'7%')+';bottom:'+Math.round(h*.30)+'px;width:'+Math.round(h*.95)+'px;height:'+Math.round(h*.475)+'px',true);
+  if(o.kites!==false){s+=kite(o.k1||'44%',Math.round(h*.38),Math.round(h*.24),'#E63E1C',-6)+kite(o.k2||'62%',Math.round(h*.44),Math.round(h*.17),'#0F4B64',8)}
+  s+='<div class="mar" style="height:'+Math.round(h*.42)+'px">'+ondaSVG('#BEDDCD',360,7,14,0,Math.round(h*.42),true)+'<div style="position:absolute;left:0;right:0;bottom:0;height:'+Math.round(h*.24)+'px">'+ondaSVG('#A4D0C4',260,8,30,1.7,Math.round(h*.24),true)+'</div></div>';
+  s+='<div class="areia" style="height:'+Math.round(h*.12)+'px"></div>';
+  if(o.placa)s+='<img class="placa" src="../img/placa.webp" alt="" style="right:'+(o.placaR||'8%')+';bottom:'+Math.round(h*.02)+'px;height:'+Math.round(o.placa)+'px">';
+  return s+'</div>';
+}
+
+/* ---------- blocos do cardápio ---------- */
+function precoHTML(p){
+  if(!Array.isArray(p))return '<span class="it__p">'+esc(p)+'</span>';
+  return '<span class="it__p it__p--2">'+p.map(function(o){return '<span class="pp"><small>'+esc(o[0])+'</small>'+esc(o[1])+'</span>'}).join('')+'</span>';
+}
+function itemHTML(it){
+  return '<div class="blk it"><div class="it__r"><h3 class="it__n">'+esc(it[0])+'</h3><span class="it__l"></span>'+precoHTML(it[1])+'</div>'+(it[2]?'<p class="it__d">'+esc(it[2])+'</p>':'')+'</div>';
+}
+var PESSOAS=['coco-praia','casal-coco','moca-palapa','entrada-menina','entrada-menino'];
+function cabHTML(c,i,fotos){
+  var ic=IC[c.id]||[120,104],n=c.itens.length;
+  var h='<div class="blk cab-b" id="cat-'+c.id+'"><div class="cab"><img class="cab__ic" src="../img/ic-'+c.id+'.png" alt="" style="width:calc(var(--ic)*'+(ic[0]/140).toFixed(3)+')"><div>';
+  h+='<h2>'+esc(c.nome)+'</h2><svg class="brush" viewBox="0 0 300 16" preserveAspectRatio="none"><path d="'+BR[i%3]+'"/></svg>';
+  h+='<p class="meta"><span>'+n+(n===1?' item':' itens')+'</span>'+(c.duas?'<span class="tag"><img src="../img/ic-duas.png" alt="">Pratos para 2 pessoas</span>':'')+'</p>';
+  if(c.nota)h+='<p class="cab__nota">'+esc(c.nota)+'</p>';
+  h+='</div></div>';
+  var fs=(c.fotos||[]).filter(function(f){return PESSOAS.indexOf(f)<0});
+  if(fotos&&fs.length)h+='<div class="fotos">'+fs.map(function(f){return '<div class="foto"><img src="../img/'+f+'.jpg" alt=""></div>'}).join('')+'</div>';
+  return h+'</div>';
+}
+function blocos(){
+  var L=[],beber=false;
+  C.cats.forEach(function(c,i){
+    if(c.grupo==='beber'&&!beber){beber=true;L.push({t:'brinde'})}
+    else if(i>0&&F==='a4'&&L.length&&L[L.length-1].t!=='brinde')L.push({t:'sep'});
+    L.push({t:'cab',c:c,i:i,html:cabHTML(c,i,true),keep:true});
+    c.itens.forEach(function(it){L.push({t:'it',c:c,html:itemHTML(it)})});
+  });
+  L.push({t:'avisos'});
+  return L;
+}
+function notasHTML(){
+  return '<div class="blk"><div class="selos"><img class="vinho" src="../img/selo.png" alt="Consulte nossa carta de vinhos"><img class="doce" src="../img/selo-sobremesas.webp" alt="Consulte nossa carta de sobremesas e picolés"></div></div>'+
+    '<div class="blk"><div class="nota"><p><b>Atenção:</b> todos os nossos produtos são servidos por nossos funcionários devidamente uniformizados e com crachá.</p><p>Não nos responsabilizamos pelo consumo de produtos vendidos por ambulantes e objetos deixados sobre a mesa.</p></div></div>'+
+    '<div class="blk"><div class="nota"><p><b>Programação artística</b><br>Cobramos couvert artístico de acordo com a Lei Estadual 15.112/2012</p><p>(Não cobramos 10%)</p></div></div>';
+}
+function brindeHTML(top){
+  return '<div class="brinde" style="top:'+top+'px"><svg class="borda" style="top:-17px" viewBox="0 0 2160 100" preserveAspectRatio="none"><path d="'+traco(onda(300,22,60,.6),0,2160,15)+'V100H0Z"/></svg>'+
+    '<div class="brinde__in"><h2>Hora de brindar</h2><p>Bebidas, drinks, cervejas e whiskies</p><ul><li>SOL</li><li>MAR</li><li>SABOR</li><li>ALEGRIA</li></ul></div>'+
+    '<svg class="borda" style="bottom:-17px;rotate:180deg" viewBox="0 0 2160 100" preserveAspectRatio="none"><path d="'+traco(onda(300,22,60,2.2),0,2160,15)+'V100H0Z"/></svg></div>';
+}
+
+/* ---------- medidas de cada formato ---------- */
+var M=F==='cel'
+  ?{pw:390,ph:780,px:20,gap:0,ncol:1,top:84,bot:30,folga:22,logo:38,tt:22,ic:62,h2:36,in:17,id:13,fw:96,bb:13.5,sv:150,sd:170,h1:66,cf:15,bf:22,vem:52,bh:52,bp:'20px 16px 16px'}
+  :{pw:1123,ph:794,px:38,gap:40,ncol:3,top:74,bot:66,folga:0,logo:46,tt:28,ic:58,h2:34,in:16.5,id:12.5,fw:88,bb:13,sv:150,sd:165,h1:92,cf:16,bf:24,vem:62,bh:54,bp:'18px 16px 14px'};
+var R=D.documentElement;
+['pw','ph','px','gap','logo','tt','ic','h2','in','id','fw','bb','sv','sd','h1','cf','bf','vem','bh'].forEach(function(k){R.style.setProperty('--'+k,(typeof M[k]==='number'?M[k]+'px':M[k]))});
+R.style.setProperty('--bp',M.bp);
+R.classList.add(F);
+var colW=(M.pw-2*M.px-(M.ncol-1)*M.gap)/M.ncol;
+medir.style.width=colW+'px';
+function altura(html){medir.innerHTML=html;var h=medir.firstElementChild.getBoundingClientRect().height;medir.innerHTML='';return h}
+
+/* ---------- monta as páginas ---------- */
+var paginas=[];
+function novaPagina(o){
+  o=o||{};
+  var p=D.createElement('section');p.className='pg';doc.appendChild(p);
+  var reg={el:p,cats:[],first:null,top:M.top+(o.band||0),cols:[],used:[]};
+  var area=D.createElement('div');area.className='area';area.style.top=reg.top+'px';area.style.height=(M.ph-reg.top-M.bot)+'px';p.appendChild(area);
+  for(var i=0;i<M.ncol;i++){var c=D.createElement('div');c.className='col';area.appendChild(c);reg.cols.push(c);reg.used.push(0)}
+  reg.H=M.ph-reg.top-M.bot;reg.ci=0;reg.band=o.band||0;
+  paginas.push(reg);return reg;
+}
+var BAND=F==='cel'?188:178;
+function paginar(){
+  /* mede no próprio lugar: põe o bloco na coluna e confere se passou do limite */
+  var L=blocos(),p=null,i,b,el,el2,k,lim;
+  function col(){return p.cols[p.ci]}
+  function fundo(c){var u=c.lastElementChild;return u?u.offsetTop+u.offsetHeight:0}
+  function poe(html){col().insertAdjacentHTML('beforeend',html);return col().lastElementChild}
+  function marca(c){if(c&&p.cats.indexOf(c)<0)p.cats.push(c)}
+  function avanca(o){if(p&&p.ci<M.ncol-1&&!(o&&o.pagina)){p.ci++;return}p=novaPagina(o)}
+  function cabeNaColuna(html,extra){
+    if(!p)p=novaPagina();
+    var e=poe(html);
+    if(fundo(col())<=p.H+(extra||0)+.5)return e;
+    e.remove();return null;
+  }
+  for(i=0;i<L.length;i++){
+    b=L[i];
+    if(b.t==='brinde'){p=novaPagina({band:BAND});p.brinde=true;continue}
+    if(b.t==='sep'){if(p&&col().children.length){el=cabeNaColuna('<div class="blk"><div class="sep"></div></div>');}continue}
+    if(b.t==='avisos'){
+      if(F==='cel'){p=novaPagina();p.avisos=true}
+      var av='<div class="blk avisos">'+notasHTML()+'</div>';
+      if(!cabeNaColuna(av)){avanca();if(!cabeNaColuna(av)){avanca();poe(av)}}
+      continue;
+    }
+    if(b.t==='cab'){
+      /* o título da categoria nunca fica sozinho no fim da coluna */
+      for(k=0;k<3;k++){
+        el=cabeNaColuna(b.html);
+        if(el){el2=cabeNaColuna(L[i+1].html);if(el2)break;el.remove()}
+        avanca();
+      }
+      marca(b.c);i++;continue;
+    }
+    if(cabeNaColuna(b.html)){marca(b.c);continue}
+    /* os últimos itens da categoria podem usar a margem de baixo, para não sobrar página com um ou dois itens */
+    if(M.folga){
+      var postos=[],ok=true;
+      for(k=i;k<L.length&&L[k].t==='it'&&L[k].c===b.c;k++){el=poe(L[k].html);postos.push(el);if(fundo(col())>p.H+M.folga){ok=false;break}}
+      if(ok){i=k-1;marca(b.c);continue}
+      postos.forEach(function(e){e.remove()});
+    }
+    avanca();
+    if(!cabeNaColuna(b.html))poe(b.html);
+    marca(b.c);
+  }
+}
+
+function cabecalho(reg,n,total){
+  var p=reg.el,s='';
+  var cat=reg.cats[0];
+  if(F==='cel'){
+    s+='<div class="top" style="height:46px"><img class="top__logo" src="../img/logo.png" alt="Cumbuco Beach"><span class="top__t">CARDÁPIO</span><span class="top__n">'+n+' / '+total+'</span></div>';
+    s+='<div class="linha" style="top:44px"><i style="width:'+(n/total*100)+'%"></i>'+sol('', 'left:'+(n/total*100)+'%')+'</div>';
+    var nome=reg.avisos?'Avisos':(cat?cat.nome:'');
+    s+='<div class="barra" style="top:47px;height:37px"><span class="pill">'+esc(nome)+'</span><a class="todas" href="#capa">Todas as categorias</a></div>';
+  }else{
+    s+='<div class="top" style="height:62px"><img class="top__logo" src="../img/logo.png" alt="Cumbuco Beach"><span class="top__t">CARDÁPIO</span><div class="chips" style="margin-left:18px">'+
+      C.cats.map(function(c){return '<a class="chip'+(reg.cats.indexOf(c)<0?' chip--off':'')+'" href="#cat-'+c.id+'">'+esc(CURTO[c.id]||c.nome)+'</a>'}).join('')+'</div><span class="top__n">'+n+' / '+total+'</span></div>';
+    s+='<div class="linha" style="top:60px"><i style="width:'+(n/total*100)+'%"></i>'+sol('', 'left:'+(n/total*100)+'%')+'</div>';
+  }
+  p.insertAdjacentHTML('afterbegin',s);
+  if(reg.brinde)p.insertAdjacentHTML('beforeend',brindeHTML(F==='cel'?84+16:63+20));
+}
+
+function capa(){
+  var p=D.createElement('section');p.className='pg';p.id='capa';
+  var chips='<div class="chips">'+C.cats.map(function(c){return '<a class="chip" href="#cat-'+c.id+'">'+esc(CURTO[c.id]||c.nome)+'</a>'}).join('')+'</div>';
+  if(F==='cel'){
+    p.innerHTML='<img class="folha" src="../img/folha1.webp" alt="" style="left:-70px;top:-40px;width:250px;opacity:.55"><img class="folha" src="../img/folha2.webp" alt="" style="right:-90px;top:-60px;width:240px;opacity:.5">'+
+      '<div class="capa" style="position:absolute;left:24px;right:24px;top:56px">'+
+      '<div class="logoBox" style="width:200px"><i></i><i></i><img src="../img/logo.png" alt="Barraca Cumbuco Beach"></div>'+
+      '<h1 style="margin-top:22px">CARDÁPIO</h1><svg class="brush" viewBox="0 0 300 16" preserveAspectRatio="none" style="max-width:250px;height:12px;margin:2px auto 22px"><path d="'+BR[0]+'"/></svg>'+
+      chips+'<a class="btn" href="'+RES+'" style="margin-top:22px">RESERVAR MESA</a></div>'+
+      praia(210,{placa:150,placaR:'7%',solX:'4%',k1:'44%',k2:'60%'});
+  }else{
+    var ft=['camarao-crocante','skol-bolinhos','peixe-camarao','peixada'],pos=[[0,50,-6],[205,0,5],[115,250,-3],[330,165,4]];
+    p.innerHTML='<img class="folha" src="../img/folha1.webp" alt="" style="left:-60px;top:-50px;width:330px;opacity:.5"><img class="folha" src="../img/folha2.webp" alt="" style="right:-70px;top:-70px;width:290px;opacity:.5">'+
+      '<div class="capa" style="position:absolute;left:60px;width:480px;top:44px">'+
+      '<div class="logoBox" style="width:220px"><i></i><i></i><img src="../img/logo.png" alt="Barraca Cumbuco Beach"></div>'+
+      '<h1 style="margin-top:20px">CARDÁPIO</h1><svg class="brush" viewBox="0 0 300 16" preserveAspectRatio="none" style="max-width:300px;height:13px;margin:4px auto 24px"><path d="'+BR[0]+'"/></svg>'+
+      chips+'<a class="btn" href="'+RES+'" style="margin-top:24px">RESERVAR MESA</a></div>'+
+      '<div style="position:absolute;left:600px;top:62px;width:480px;height:440px">'+ft.map(function(f,i){var q=pos[i];return '<div class="foto" style="position:absolute;left:'+q[0]+'px;top:'+q[1]+'px;width:170px;rotate:'+q[2]+'deg"><img src="../img/'+f+'.jpg" alt=""></div>'}).join('')+'</div>'+
+      '<p class="end" style="position:absolute;left:600px;width:480px;top:556px;text-align:center"><b>BARRACA CUMBUCO BEACH</b>Av. Central, 49, Tabuba, Caucaia (CE)<br>Todos os dias, das 9h às 17h</p>'+
+      praia(190,{placa:150,placaR:'4%',solX:'6%',k1:'50%',k2:'56%'});
+  }
+  doc.insertBefore(p,doc.firstChild);
+}
+function fim(){
+  var p=D.createElement('section');p.className='pg';
+  var miolo='<div class="logoBox" style="width:'+(F==='cel'?132:170)+'px"><i></i><i></i><img src="../img/logo.png" alt="Barraca Cumbuco Beach"></div>'+
+    '<p class="vem" style="margin-top:'+(F==='cel'?26:34)+'px">O seu paraíso<br>no Cumbuco</p>'+
+    '<p class="fim__b" style="margin-top:16px">BARRACA CUMBUCO BEACH</p><p class="fim__i">Av. Central, 49, Tabuba, Caucaia (CE)<br>Todos os dias, das 9h às 17h</p>'+
+    '<div class="fim__a" style="margin-top:16px"><a class="btn" href="'+RES+'">RESERVAR MESA</a><a class="btn btn--o" href="'+MAPA+'">COMO CHEGAR</a><a class="btn btn--o" href="'+INSTA+'">@CUMBUCOBEACHBRASIL</a></div>'+
+    '<p style="margin-top:18px"><a class="site" href="'+SITE+'">cumbucobeach.com.br</a></p><p class="ilus" style="margin-top:14px">Imagens ilustrativas.</p>';
+  var ceu=function(h,w){var sw=Math.round(Math.min(h*1.25,w*.78));return '<div style="position:absolute;left:0;right:0;top:0;height:'+h+'px;background:linear-gradient(#F7DDB0,#F5C98A);overflow:hidden">'+
+    sol('', 'position:absolute;left:50%;translate:-50% 0;bottom:'+Math.round(Math.min(h*.18,140))+'px;width:'+sw+'px;height:'+Math.round(sw/2)+'px',true)+
+    '<div style="position:absolute;left:0;right:0;bottom:0;height:'+Math.round(Math.min(h*.42,230))+'px">'+ondaSVG('#2B7F99',300,9,20,0,Math.round(Math.min(h*.42,230)),true)+
+    '<div style="position:absolute;left:0;right:0;bottom:0;height:'+Math.round(Math.min(h*.30,165))+'px">'+ondaSVG('#20708A',260,9,26,1.6,Math.round(Math.min(h*.30,165)),true)+
+    '<div style="position:absolute;left:0;right:0;bottom:-2px;height:'+Math.round(Math.min(h*.18,100)+2)+'px">'+ondaSVG('#123F4A',240,8,30,3.1,Math.round(Math.min(h*.18,100)+2),true)+'</div></div></div></div>'};
+  if(F==='cel'){
+    p.className='pg fim';
+    p.innerHTML=ceu(200,390)+'<div style="position:absolute;left:14px;right:14px;top:212px;display:flex;flex-direction:column;align-items:center">'+miolo+'</div>';
+  }else{
+    p.innerHTML='<div style="position:absolute;left:0;top:0;bottom:0;width:50%;overflow:hidden">'+ceu(794,561)+'</div>'+
+      '<div class="fim" style="position:absolute;right:0;top:0;bottom:0;width:50%;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:0 40px">'+miolo+'</div>';
+  }
+  doc.appendChild(p);
+}
+
+function pes(){
+  paginas.forEach(function(reg,i){
+    if(F==='cel'){
+      var u=reg.cols[0].lastElementChild,usado=u?u.offsetTop+u.offsetHeight:0,l=reg.H-usado+M.bot;
+      if(l>=150)reg.el.insertAdjacentHTML('beforeend',praia(Math.min(l-10,260),{placa:l>=300&&i%2===0?Math.min(l*.7,200):0,kites:l>=200}));
+    }else{
+      reg.el.insertAdjacentHTML('beforeend','<div class="praia" style="height:56px"><div class="mar" style="height:56px">'+ondaSVG('#BEDDCD',360,7,18,i*.9,56,true)+'<div style="position:absolute;left:0;right:0;bottom:0;height:30px">'+ondaSVG('#A4D0C4',260,8,30,1.7+i,30,true)+'</div></div><div class="areia" style="height:9px"></div></div>');
+    }
+  });
+}
+
+function montar(){
+  paginar();
+  var total=paginas.length+2;
+  paginas.forEach(function(reg,i){cabecalho(reg,i+2,total)});
+  pes();
+  capa();fim();
+  /* número de páginas e itens para quem imprime conferir */
+  var n=0;C.cats.forEach(function(c){n+=c.itens.length});
+  D.title='pronto '+F+' '+total+' paginas '+n+' itens';
+  var estouro=[];paginas.forEach(function(reg,k){reg.cols.forEach(function(c){var u=c.lastElementChild;if(u&&u.offsetTop+u.offsetHeight>reg.H+M.folga+1)estouro.push(k+2)})});
+  window.__pronto={paginas:total,itens:n,naPagina:D.querySelectorAll('.pg .it').length,estouro:estouro};
+}
+function carrega(src){return new Promise(function(r){var im=new Image();im.onload=im.onerror=r;im.src=src})}
+var pre=['../img/logo.png','../img/ic-duas.png','../img/selo.png','../img/selo-sobremesas.webp'];
+C.cats.forEach(function(c){pre.push('../img/ic-'+c.id+'.png');(c.fotos||[]).forEach(function(f){pre.push('../img/'+f+'.jpg')})});
+Promise.all([D.fonts.load('20px Boogaloo'),D.fonts.load('15px Jost'),D.fonts.load('500 15px Jost'),D.fonts.load('20px "Kaushan Script"')].concat(pre.map(carrega))).then(function(){
+  var imgs=[].slice.call(D.images);montar();
+  return Promise.all([].slice.call(D.images).map(function(im){return im.complete?0:new Promise(function(r){im.onload=im.onerror=r})}));
+}).then(function(){D.documentElement.setAttribute('data-pronto','1')});
+})();
+</script>
+</body>
+</html>

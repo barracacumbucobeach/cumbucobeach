@@ -30,7 +30,7 @@
 <meta name="theme-color" content="#F6DAAF">
 <link rel="preload" href="fonts/boogaloo.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="fonts/jost.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="css/cardapio.css">
+<link rel="stylesheet" href="css/cardapio.css?v=20261227">
 <script src="js/pg/cardapio-1.js"></script>
 </head>
 <body data-fotos="img/">
@@ -156,13 +156,16 @@
 
 <section class="avisos" id="avisos" aria-label="Avisos do cardápio" data-ta="avisos">
   <div class="wrap avisos__g">
-    <figure class="selo" id="selo"><img src="img/selo.png" alt="Consulte nossa carta de vinhos" width="604" height="617" loading="lazy"><figcaption id="selo-tr" hidden></figcaption></figure>
+    <div class="selos">
+      <figure class="selo" id="selo"><img src="img/selo.png" alt="Consulte nossa carta de vinhos" width="604" height="617" loading="lazy"><figcaption id="selo-tr" hidden></figcaption></figure>
+      <figure class="doce rv"><img src="img/selo-sobremesas.webp" alt="Consulte nossa carta de sobremesas e picolés" width="480" height="274" loading="lazy"><figcaption id="doce-tr" hidden></figcaption></figure>
+    </div>
     <div class="nota rv" id="nota1">
       <div class="nota__pt" lang="pt-BR"><p><b>ATENÇÃO:</b> TODOS OS NOSSOS PRODUTOS SÃO SERVIDOS POR NOSSOS FUNCIONÁRIOS DEVIDAMENTE UNIFORMIZADOS E COM CRACHÁ.</p><p>NÃO NOS RESPONSABILIZAMOS PELO CONSUMO DE PRODUTOS VENDIDOS POR AMBULANTES E OBJETOS DEIXADOS SOBRE A MESA.</p></div>
       <div class="nota__tr" hidden></div>
     </div>
     <div class="nota rv" id="nota2" style="--d:120ms">
-      <div class="nota__pt" lang="pt-BR"><p><b>PROGRAMAÇÃO ARTÍSTICA</b><br>COBRAMOS COUVERT ARTÍSTICO DE ACORDO COM A LEI ESTADUAL 15.112/2012</p><p>(COUVERT ARTÍSTICO R$ 10,00)</p></div>
+      <div class="nota__pt" lang="pt-BR"><p><b>PROGRAMAÇÃO ARTÍSTICA</b><br>COBRAMOS COUVERT ARTÍSTICO DE ACORDO COM A LEI ESTADUAL 15.112/2012</p><p>(NÃO COBRAMOS 10%)</p></div>
       <div class="nota__tr" hidden></div>
     </div>
   </div>
@@ -222,7 +225,7 @@
   </div>
 </dialog>
 <script src="js/site.js"></script>
-<script src="js/dados.js"></script>
-<script src="js/cardapio.js"></script>
+<script src="js/dados.js?v=20261227"></script>
+<script src="js/cardapio.js?v=20261227"></script>
 </body>
 </html>

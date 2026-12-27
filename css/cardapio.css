@@ -330,6 +330,14 @@ mark{background:#FFD873;color:inherit;border-radius:5px;padding:0 .08em}
 .selo{display:grid;justify-items:center;gap:10px;width:clamp(190px,46vw,250px);rotate:-7deg;cursor:pointer;-webkit-tap-highlight-color:transparent}
 .selo img{width:100%;height:auto}
 .selo figcaption{font:400 1.25rem/1.1 var(--f-s);color:var(--btn);text-align:center}
+.selos{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:clamp(18px,4vw,34px)}
+.doce{display:grid;justify-items:center;gap:8px;width:clamp(210px,56vw,290px);rotate:3deg}
+.doce img{width:100%;height:auto;filter:drop-shadow(0 6px 10px rgba(80,50,10,.22))}
+.doce figcaption{font:400 1.15rem/1.15 var(--f-s);color:var(--btn);text-align:center;rotate:-3deg}
+.sec__nota{margin-top:10px;font:italic 500 var(--s-sm)/1.4 var(--f-t);color:var(--teal-t)}
+.it__p--2{display:flex;gap:1em;padding-top:1.05em}
+.pp{position:relative;display:inline-block}
+.pp__r{position:absolute;left:50%;bottom:100%;translate:-50% 0;font:500 .7rem/1.1 var(--f-t);letter-spacing:0;color:var(--teal-t);white-space:nowrap}
 .js .selo{opacity:0;scale:1.7;rotate:-26deg}
 .js .selo.in{opacity:1;scale:1;rotate:calc(-7deg + var(--gs,0)*1deg);transition:scale .55s cubic-bezier(.2,1.4,.4,1),opacity .2s,rotate .55s var(--ease)}
 .selo.bate{animation:bate .5s cubic-bezier(.2,1.4,.4,1)}
@@ -437,7 +445,7 @@ dialog::backdrop{background:rgba(9,32,38,.86)}
 @media (min-width:40rem){
   .bar__dl{display:inline-flex}
   .avisos__g{grid-template-columns:auto 1fr}
-  .avisos__g .selo{grid-row:span 2}
+  .avisos__g .selos{grid-row:span 2;flex-direction:column}
 }
 @media (min-width:62rem){
   .bar .status{display:inline-flex;margin-right:6px}
@@ -476,7 +484,7 @@ dialog::backdrop{background:rgba(9,32,38,.86)}
   .sec--mini .sec__list{grid-column:1}
   .sec--mini .pics{grid-column:2;grid-row:2;width:clamp(130px,13vw,170px);padding-top:0}
   .avisos__g{grid-template-columns:auto 1fr 1fr;align-items:stretch}
-  .avisos__g .selo{grid-row:auto;align-self:center}
+  .avisos__g .selos{grid-row:auto;align-self:center}
   .nota{align-content:center}
 }
 @media (max-width:39.99rem){
