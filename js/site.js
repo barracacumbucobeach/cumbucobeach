@@ -13,9 +13,11 @@ var DEF={
   hero:[I('topo-tenda'),I('casal-coco'),I('camarao-crocante')],
   faixa:['Música','Sol','Mar','Comida boa','Alegria','Pé na areia','Cerveja gelada','Água de coco','Peixada','Sombra boa','Brisa do mar','Família','Amigos','Camarão crocante','Caipirinha'],
   tipos:[
-    {id:'Área',titulo:'Áreas: pé na areia',desc:'Para quem quer sentir a praia de perto: mesa na areia, brisa e o barulho do mar.',qtd:4,fotos:[I('casal-coco'),I('coco-praia')]},
-    {id:'Tenda',titulo:'Tendas: seu canto com sombra',desc:'Privacidade, sombra e vista para o mar. A escolha de quem quer ficar a tarde inteira.',qtd:3,fotos:[I('tenda-azul'),I('tenda-laranja')]},
-    {id:'Salão',titulo:'Salões: conforto o dia todo',desc:'Mesas cobertas, boas para grupos, famílias e quem prefere ficar à vontade.',qtd:3,fotos:[I('moca-palapa'),I('entrada-menino')]}
+    /* fotos dos espaços enviadas pela barraca em 27/12/2026 (img/esp-*.jpg) */
+    {id:'Área',titulo:'Áreas: pé na areia',desc:'Para quem quer sentir a praia de perto: mesa na areia, brisa e o barulho do mar.',qtd:4,fotos:[I('esp-areia-1'),I('esp-areia-2'),I('esp-areia-3'),I('esp-areia-4'),I('esp-areia-5'),I('esp-areia-6')]},
+    {id:'Tenda',titulo:'Tendas: seu canto com sombra',desc:'Privacidade, sombra e vista para o mar. A escolha de quem quer ficar a tarde inteira.',qtd:3,fotos:[I('esp-tenda-1'),I('esp-tenda-2'),I('esp-tenda-3'),I('esp-tenda-4')]},
+    {id:'Salão vista mar',titulo:'Salão com vista para o mar',desc:'Coberto, arejado e de frente para a praia: sombra boa sem perder a vista do mar.',qtd:3,fotos:[I('esp-vistamar-1'),I('esp-vistamar-2'),I('esp-vistamar-3')]},
+    {id:'Salão interno',titulo:'Salão interno',desc:'Ambiente coberto e protegido do sol, com mesas para grupos, famílias e aniversários.',qtd:3,fotos:[I('esp-interno-1'),I('esp-interno-2'),I('esp-interno-3')]}
   ],
   espacos:{},
   cardapio:{
@@ -227,7 +229,7 @@ function walk(root){
   $$('[aria-label]',root).forEach(function(el){el.setAttribute('aria-label',T(el.getAttribute('aria-label')))});
 }
 function setLang(l){try{localStorage.setItem('cb_lang',l)}catch(e){}location.reload()}
-function lugar(n){return String(n||'').replace(/^(Área|Tenda|Salão)/,function(m){return T(m)})}
+function lugar(n){return String(n||'').replace(/^(Salão vista mar|Salão interno|Área|Tenda|Salão)/,function(m){return T(m)})}
 document.documentElement.lang={pt:'pt-BR',en:'en',es:'es'}[LG];
 
 /* hora e data de Fortaleza */

@@ -195,3 +195,10 @@ O que depende do dono das contas (não dá para fazer pelo site):
 - A logo sem o 2027 ficou guardada em `img/logo-sem-2027.png` (igual à `img/logo.png` original), e a imagem do link sem o 2027 em `img/compartilhar-2.jpg`.
 - Para voltar à logo sem o 2027: `python3 tools/trocar-logo.py sem-2027` e depois gerar os PDFs de novo (`python3 tools/gerar-pdfs.py`). Para pôr o 2027 de novo: `python3 tools/trocar-logo.py com-2027`.
 
+## Espaços de reserva e fotos (27/12/2026)
+
+- Agora são quatro espaços (em `js/site.js`, `DEF.tipos`): Áreas (pé na areia, 4), Tendas (3), Salão com vista para o mar (`Salão vista mar`, 3) e Salão interno (3). A quantidade de cada um pode ser mudada nas configurações do site.
+- As fotos de cada espaço são as que a barraca mandou em 27/12/2026: `img/esp-areia-1..6.jpg`, `img/esp-tenda-1..4.jpg`, `img/esp-vistamar-1..3.jpg` e `img/esp-interno-1..3.jpg` (a primeira de cada lista é a que aparece primeiro). As duas fotos da pipoca não entraram, porque não são de um espaço de reserva.
+- O painel de reservas separa as reservas por esses quatro espaços; reserva antiga com só "Salão" entra como Salão interno.
+- As fotos que tinham moldura branca estilo Polaroid (miniaturas do cardápio, foto ampliada do cardápio, fotos da seção "Seu dia" da página inicial e fotos dos PDFs) ficaram sem moldura, só com sombra.
+

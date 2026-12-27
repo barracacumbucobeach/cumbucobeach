@@ -136,7 +136,7 @@ CB.load().then(function(cfg){
   var sp=$('#spaces');
   cfg.tipos.forEach(function(t,i){
     var a=document.createElement('article'); a.className='card rv'; a.style.setProperty('--d',(i*90)+'ms');
-    a.innerHTML='<div class="card__img"></div><div class="card__body"><h3>'+esc(T(t.titulo))+'</h3><p class="small">'+esc(T(t.id))+' 1 '+T('a')+' '+esc(T(t.id))+' '+t.qtd+'</p><p>'+esc(T(t.desc))+'</p><a class="btn btn--teal btn--sm" href="reservar.html?amb='+encodeURIComponent(t.id)+'">'+T('Reservar '+(t.id==='Área'?'uma área':t.id==='Tenda'?'uma tenda':'um salão'))+'</a></div>';
+    a.innerHTML='<div class="card__img"></div><div class="card__body"><h3>'+esc(T(t.titulo))+'</h3><p class="small">'+esc(T(t.id))+' 1 '+T('a')+' '+esc(T(t.id))+' '+t.qtd+'</p><p>'+esc(T(t.desc))+'</p><a class="btn btn--teal btn--sm" href="reservar.html?amb='+encodeURIComponent(t.id)+'">'+T('Reservar '+(t.id==='Área'?'uma área':t.id==='Tenda'?'uma tenda':'este salão'))+'</a></div>';
     CB.slider(a.firstChild,t.fotos,'Fotos: '+t.titulo); sp.appendChild(a);
   });
   /* cardápio */

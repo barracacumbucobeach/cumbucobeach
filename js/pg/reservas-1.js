@@ -12,12 +12,12 @@ var ST=[
   {k:'canc',n:'Cancelada',t:'nao',curto:'Canceladas'},
   {k:'nao',n:'Não compareceu',t:'nao',curto:'Não compareceram'}
 ];
-var AREAS=['Área','Tenda','Salão'];
+var AREAS=['Área','Tenda','Salão vista mar','Salão interno'];
 function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
 function stDe(v){var s=String(v||'').toLowerCase();
   return s.indexOf('aguard')===0||s.indexOf('pend')===0?ST[0]:s.indexOf('confirm')===0?ST[1]:s.indexOf('cliente')===0||s.indexOf('chegou')===0?ST[2]:s.indexOf('conclu')===0?ST[3]:s.indexOf('cancel')===0?ST[4]:s.indexOf('não')===0||s.indexOf('nao')===0?ST[5]:{k:'outro',n:String(v||''),t:'',curto:String(v||'')}}
 function areaDe(v){var s=String(v||'').toLowerCase();
-  return s.indexOf('tenda')>=0?'Tenda':s.indexOf('sal')===0?'Salão':/^(área|area|mesa)/.test(s)||s.indexOf('praia')>=0||s.indexOf('areia')>=0?'Área':'Sem área'}
+  return s.indexOf('tenda')>=0?'Tenda':s.indexOf('sal')===0?(s.indexOf('mar')>=0?'Salão vista mar':'Salão interno'):/^(área|area|mesa)/.test(s)||s.indexOf('praia')>=0||s.indexOf('areia')>=0?'Área':'Sem área'}
 function sessao(){try{return JSON.parse(localStorage.getItem(K)||'null')}catch(e){return null}}
 function guardar(j){var s={a:j.access_token,r:j.refresh_token,x:Date.now()+((+j.expires_in||3600)-60)*1000};try{localStorage.setItem(K,JSON.stringify(s))}catch(e){}return s}
 function esquecer(){try{localStorage.removeItem(K)}catch(e){}}
