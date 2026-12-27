@@ -462,7 +462,7 @@ details.sub[open] summary{margin-bottom:10px}
 
 /* faixa do convite com a logo de fundo, de ponta a ponta */
 .quote{position:relative;overflow:hidden;background:var(--sand);color:var(--deep)}
-.quote::before{content:"";position:absolute;inset:7% 6%;background:url(../img/logo.png) center/contain no-repeat;opacity:.15;pointer-events:none}
+.quote::before{content:"";position:absolute;inset:7% 6%;background:url(../img/logo-2027.png) center/contain no-repeat;opacity:.15;pointer-events:none}
 .quote .wrap{position:relative;padding-block:clamp(80px,11vw,150px)}
 .quote p.script{color:var(--deep);font-size:clamp(2.1rem,1.4rem + 2.6vw,3.25rem);max-width:20ch}
 .quote p.sub{color:var(--deep);font-weight:600;font-size:var(--s-lead);max-width:40ch}

@@ -300,12 +300,12 @@ function cabecalho(reg,n,total){
   var p=reg.el,s='';
   var cat=reg.cats[0];
   if(F==='cel'){
-    s+='<div class="top" style="height:46px"><img class="top__logo" src="../img/logo.png" alt="Cumbuco Beach"><span class="top__t">CARDÁPIO</span><span class="top__n">'+n+' / '+total+'</span></div>';
+    s+='<div class="top" style="height:46px"><img class="top__logo" src="../img/logo-2027.png" alt="Cumbuco Beach"><span class="top__t">CARDÁPIO</span><span class="top__n">'+n+' / '+total+'</span></div>';
     s+='<div class="linha" style="top:44px"><i style="width:'+(n/total*100)+'%"></i>'+sol('', 'left:'+(n/total*100)+'%')+'</div>';
     var nome=reg.avisos?'Avisos':(cat?cat.nome:'');
     s+='<div class="barra" style="top:47px;height:37px"><span class="pill">'+esc(nome)+'</span><a class="todas" href="#capa">Todas as categorias</a></div>';
   }else{
-    s+='<div class="top" style="height:62px"><img class="top__logo" src="../img/logo.png" alt="Cumbuco Beach"><span class="top__t">CARDÁPIO</span><div class="chips" style="margin-left:18px">'+
+    s+='<div class="top" style="height:62px"><img class="top__logo" src="../img/logo-2027.png" alt="Cumbuco Beach"><span class="top__t">CARDÁPIO</span><div class="chips" style="margin-left:18px">'+
       C.cats.map(function(c){return '<a class="chip'+(reg.cats.indexOf(c)<0?' chip--off':'')+'" href="#cat-'+c.id+'">'+esc(CURTO[c.id]||c.nome)+'</a>'}).join('')+'</div><span class="top__n">'+n+' / '+total+'</span></div>';
     s+='<div class="linha" style="top:60px"><i style="width:'+(n/total*100)+'%"></i>'+sol('', 'left:'+(n/total*100)+'%')+'</div>';
   }
@@ -319,7 +319,7 @@ function capa(){
   if(F==='cel'){
     p.innerHTML='<img class="folha" src="../img/folha1.webp" alt="" style="left:-70px;top:-40px;width:250px;opacity:.55"><img class="folha" src="../img/folha2.webp" alt="" style="right:-90px;top:-60px;width:240px;opacity:.5">'+
       '<div class="capa" style="position:absolute;left:24px;right:24px;top:56px">'+
-      '<div class="logoBox" style="width:200px"><i></i><i></i><img src="../img/logo.png" alt="Barraca Cumbuco Beach"></div>'+
+      '<div class="logoBox" style="width:200px"><i></i><i></i><img src="../img/logo-2027.png" alt="Barraca Cumbuco Beach"></div>'+
       '<h1 style="margin-top:22px">CARDÁPIO</h1><svg class="brush" viewBox="0 0 300 16" preserveAspectRatio="none" style="max-width:250px;height:12px;margin:2px auto 22px"><path d="'+BR[0]+'"/></svg>'+
       chips+'<a class="btn" href="'+RES+'" style="margin-top:22px">RESERVAR MESA</a></div>'+
       praia(210,{placa:150,placaR:'7%',solX:'4%',k1:'44%',k2:'60%'});
@@ -327,7 +327,7 @@ function capa(){
     var ft=['camarao-crocante','skol-bolinhos','peixe-camarao','peixada'],pos=[[0,50,-6],[205,0,5],[115,250,-3],[330,165,4]];
     p.innerHTML='<img class="folha" src="../img/folha1.webp" alt="" style="left:-60px;top:-50px;width:330px;opacity:.5"><img class="folha" src="../img/folha2.webp" alt="" style="right:-70px;top:-70px;width:290px;opacity:.5">'+
       '<div class="capa" style="position:absolute;left:60px;width:480px;top:44px">'+
-      '<div class="logoBox" style="width:220px"><i></i><i></i><img src="../img/logo.png" alt="Barraca Cumbuco Beach"></div>'+
+      '<div class="logoBox" style="width:220px"><i></i><i></i><img src="../img/logo-2027.png" alt="Barraca Cumbuco Beach"></div>'+
       '<h1 style="margin-top:20px">CARDÁPIO</h1><svg class="brush" viewBox="0 0 300 16" preserveAspectRatio="none" style="max-width:300px;height:13px;margin:4px auto 24px"><path d="'+BR[0]+'"/></svg>'+
       chips+'<a class="btn" href="'+RES+'" style="margin-top:24px">RESERVAR MESA</a></div>'+
       '<div style="position:absolute;left:600px;top:62px;width:480px;height:440px">'+ft.map(function(f,i){var q=pos[i];return '<div class="foto" style="position:absolute;left:'+q[0]+'px;top:'+q[1]+'px;width:170px;rotate:'+q[2]+'deg"><img src="../img/'+f+'.jpg" alt=""></div>'}).join('')+'</div>'+
@@ -338,7 +338,7 @@ function capa(){
 }
 function fim(){
   var p=D.createElement('section');p.className='pg';
-  var miolo='<div class="logoBox" style="width:'+(F==='cel'?132:170)+'px"><i></i><i></i><img src="../img/logo.png" alt="Barraca Cumbuco Beach"></div>'+
+  var miolo='<div class="logoBox" style="width:'+(F==='cel'?132:170)+'px"><i></i><i></i><img src="../img/logo-2027.png" alt="Barraca Cumbuco Beach"></div>'+
     '<p class="vem" style="margin-top:'+(F==='cel'?26:34)+'px">O seu paraíso<br>no Cumbuco</p>'+
     '<p class="fim__b" style="margin-top:16px">BARRACA CUMBUCO BEACH</p><p class="fim__i">Av. Central, 49, Tabuba, Caucaia (CE)<br>Todos os dias, das 9h às 17h</p>'+
     '<div class="fim__a" style="margin-top:16px"><a class="btn" href="'+RES+'">RESERVAR MESA</a><a class="btn btn--o" href="'+MAPA+'">COMO CHEGAR</a><a class="btn btn--o" href="'+INSTA+'">@CUMBUCOBEACHBRASIL</a></div>'+
@@ -382,7 +382,7 @@ function montar(){
   window.__pronto={paginas:total,itens:n,naPagina:D.querySelectorAll('.pg .it').length,estouro:estouro};
 }
 function carrega(src){return new Promise(function(r){var im=new Image();im.onload=im.onerror=r;im.src=src})}
-var pre=['../img/logo.png','../img/ic-duas.png','../img/selo.png','../img/selo-sobremesas.webp'];
+var pre=['../img/logo-2027.png','../img/ic-duas.png','../img/selo.png','../img/selo-sobremesas.webp'];
 C.cats.forEach(function(c){pre.push('../img/ic-'+c.id+'.png');(c.fotos||[]).forEach(function(f){pre.push('../img/'+f+'.jpg')})});
 Promise.all([D.fonts.load('20px Boogaloo'),D.fonts.load('15px Jost'),D.fonts.load('500 15px Jost'),D.fonts.load('20px "Kaushan Script"')].concat(pre.map(carrega))).then(function(){
   var imgs=[].slice.call(D.images);montar();

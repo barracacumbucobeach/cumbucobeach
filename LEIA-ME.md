@@ -187,3 +187,11 @@ O que depende do dono das contas (não dá para fazer pelo site):
 2. **Verificação em duas etapas** nas contas do GitHub, do Supabase e do Gmail usado nelas.
 3. **GitHub › Settings › Pages:** conferir se "Enforce HTTPS" está marcado.
 4. **Opcional, contra ataque para derrubar o site:** colocar o domínio atrás do Cloudflare (plano grátis).
+
+## Logo com "2027" (27/12/2026)
+
+- O cardápio novo trouxe a logo com "2027" embaixo de "BEACH". Por via das dúvidas, o site inteiro passou a usar essa versão: `img/logo-2027.png` (topo, carregamento, capa e fim do cardápio, mapa, área do administrador, ícone da aba e os dois PDFs). A imagem do link compartilhado também ganhou o 2027: `img/compartilhar-2027.jpg`.
+- O "2027" foi recortado do cardápio oficial e pintado com o azul e o vermelho da logo do site.
+- A logo sem o 2027 ficou guardada em `img/logo-sem-2027.png` (igual à `img/logo.png` original), e a imagem do link sem o 2027 em `img/compartilhar-2.jpg`.
+- Para voltar à logo sem o 2027: `python3 tools/trocar-logo.py sem-2027` e depois gerar os PDFs de novo (`python3 tools/gerar-pdfs.py`). Para pôr o 2027 de novo: `python3 tools/trocar-logo.py com-2027`.
+
